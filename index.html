@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d0f">
+  <meta name="description" content="Follow starlight from a distant galaxy through a telescope to a photograph in this interactive science exhibition.">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <title>From Photon to Picture · An interactive science exhibition</title>
+  <script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="i-diag" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.2C9.2 4.3 6 4 2.5 4.7v14c3.5-.8 6.7-.4 9.5 1.4 2.8-1.8 6-2.2 9.5-1.4v-14c-3.5-.7-6.7-.4-9.5 1.5Zm0 0v13"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="3" y="15" width="6" height="6"/><rect x="15" y="15" width="6" height="6"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+  </defs></svg>
+  <a class="skip" href="#chapters">Skip to chapters</a>
+  <header class="masthead">
+    <div class="shell header-inner">
+      <a class="brand" href="#exhibition" aria-label="Photon to Picture, exhibition opening"><img src="./mark.svg" alt="" width="34" height="34"><span>Photon to Picture</span></a>
+      <nav class="desktop-nav" aria-label="Main navigation"><a href="#exhibition" class="current" data-nav="exhibition">Exhibition</a><a href="#chapters" data-nav="chapters">Chapters</a><button type="button" class="notes-trigger"><svg class="icon"><use href="#i-book"/></svg>Field notes</button></nav>
+      <button type="button" class="menu-trigger" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation"><svg class="icon"><use href="#i-menu"/></svg></button>
+    </div>
+    <nav id="mobile-menu" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="#exhibition">Exhibition</a><a href="#chapters">Chapters</a><button type="button" class="notes-trigger">Field notes</button></nav>
+  </header>
+  <main>
+    <section class="hero" id="exhibition" aria-labelledby="title">
+      <picture class="hero-image"><source media="(max-width: 650px)" srcset="./images/andromeda-small.webp"><img src="./images/andromeda.webp" fetchpriority="high" alt="Golden core and blue spiral arms of the Andromeda Galaxy, photographed by Adam Evans."></picture>
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow hero-label"><span></span>An interactive science exhibition</div>
+          <h1 id="title">From Photon<br><em>to Picture.</em></h1>
+          <p class="tagline">The science of capturing the universe.</p>
+          <a class="primary-button" href="#light">Begin the journey <svg class="icon"><use href="#i-down"/></svg></a>
+        </div>
+        <div class="target-marker" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="hero-bottom">
+          <a class="scroll-link" href="#chapters"><span class="scroll-line"></span>Scroll to explore</a>
+          <div class="object-label"><svg class="icon"><use href="#i-target"/></svg><div><span class="object-id">M31 &nbsp;/&nbsp; NGC 224</span><strong>Andromeda Galaxy</strong></div></div>
+        </div>
+      </div>
+      <div class="edge-scale" aria-hidden="true"></div>
+    </section>
+    <section id="chapters" class="index-section shell" aria-labelledby="index-title">
+      <div class="section-top"><div class="heading-group"><span class="section-tick" aria-hidden="true"></span><h2 id="index-title">Chapter index</h2></div><div class="index-count"><span></span>03 chapters on view</div></div>
+      <div class="plates">
+        <a class="plate" href="#light"><div class="plate-art night-art"><img src="./images/la-silla.webp" alt="" loading="lazy"><span class="plate-tag">CH. 01</span></div><div class="plate-text"><h3>Light</h3><span class="plate-link"><svg class="icon"><use href="#i-diag"/></svg></span></div><p>From a distant galaxy to Earth.</p></a>
+        <a class="plate" href="#optics"><div class="plate-art optic-art"><img src="./images/optical-study.svg" alt="" loading="lazy"><span class="plate-tag">CH. 02</span></div><div class="plate-text"><h3>Inside a telescope</h3><span class="plate-link"><svg class="icon"><use href="#i-diag"/></svg></span></div><p>Trace the path of a ray of light.</p></a>
+        <a class="plate" href="#stacking"><div class="plate-art stack-art"><div class="film-back"><canvas id="back-canvas" width="272" height="156" aria-hidden="true"></canvas></div><div class="film-middle"><canvas id="middle-canvas" width="272" height="156" aria-hidden="true"></canvas></div><div class="film-front"><canvas id="plate-canvas" width="272" height="156" aria-hidden="true"></canvas></div><span class="plate-tag">CH. 06</span></div><div class="plate-text"><h3>Stacking</h3><span class="plate-link"><svg class="icon"><use href="#i-diag"/></svg></span></div><p>Find a faint signal in the noise.</p></a>
+      </div>
+    </section>
+    <section id="light" class="light-section chapter shell" aria-labelledby="light-title">
+      <div class="light-copy">
+        <p class="eyebrow"><span></span>Chapter 01 &nbsp;/&nbsp; Light</p>
+        <h2 id="light-title">A long way<br><em>to the lens.</em></h2>
+        <p>Light from Andromeda travels for about 2.5 million years to reach us. A telescope collects a small fraction of that light and brings it to a focus.</p>
+        <p>On a dark mountain in Chile, the domes of La Silla sit beneath our own galaxy. The journey through an instrument begins at its opening.</p>
+        <a class="text-link" href="#optics">Follow the light <svg class="icon"><use href="#i-down"/></svg></a>
+      </div>
+      <figure class="observatory"><img src="./images/la-silla.webp" width="1280" height="774" loading="lazy" alt="Telescope domes on the snowy ridge of La Silla beneath the Milky Way."><figcaption><span>La Silla Observatory, Chile</span><small>ESO/José Francisco Salgado (<a href="https://josefrancisco.org/">josefrancisco.org</a>)</small></figcaption></figure>
+    </section>
+    <section id="optics" class="chapter lab shell" aria-labelledby="optics-title">
+      <p class="eyebrow"><span></span>Chapter 02 &nbsp;/&nbsp; Optics</p>
+      <div class="chapter-header"><h2 id="optics-title">Inside a telescope</h2><p>Follow light from a single distant star. Switch instruments to see how a lens or a pair of mirrors brings parallel rays to the camera.</p></div>
+      <div class="instrument">
+        <div class="lab-toolbar"><div class="segmented" role="group" aria-label="Telescope configuration"><button type="button" data-kind="refractor" aria-pressed="true">Refractor</button><button type="button" data-kind="newtonian" aria-pressed="false">Newtonian reflector</button></div><div class="diagram-tools"><button id="labels" type="button" aria-pressed="true"><svg class="icon"><use href="#i-eye"/></svg>Labels</button><button id="motion" type="button" aria-label="Pause ray motion"><svg class="icon"><use href="#i-pause"/></svg></button></div></div>
+        <div id="optical-drawing"></div>
+        <div class="instrument-footer"><div><span class="key-line"></span>Light path</div><div><span class="key-line cyan"></span>Optical surface</div><span class="schematic">On-axis optical section</span></div>
+      </div>
+      <div class="readout"><dl><div><dt>Aperture</dt><dd id="aperture"></dd></div><div><dt>Focal length</dt><dd id="focal-length"></dd></div><div><dt>Focal ratio</dt><dd id="f-ratio"></dd></div></dl><p id="optics-explanation" aria-live="polite"></p></div>
+    </section>
+    <section id="stacking" class="chapter lab shell" aria-labelledby="stack-title">
+      <p class="eyebrow"><span></span>Chapter 06 &nbsp;/&nbsp; Image formation</p>
+      <div class="chapter-header"><h2 id="stack-title">Stacking</h2><p>One short exposure can bury a galaxy in noise. Average several aligned exposures and its spiral arms begin to emerge.</p></div>
+      <div class="stack-experiment">
+        <div class="comparison"><figure><canvas id="single" width="320" height="186" role="img" aria-label="Single simulated 30-second exposure of a spiral galaxy"></canvas><figcaption><span>Single exposure</span><small>1 × 30 s</small></figcaption></figure><figure><canvas id="stack" width="320" height="186" role="img" aria-label="Mean of the selected simulated exposures"></canvas><figcaption><span>Mean stack</span><small id="stack-metadata"></small></figcaption></figure></div>
+        <div class="stack-controls"><div class="slider-panel"><div class="range-title"><label for="frame-count">Number of exposures</label><output id="count-output" for="frame-count">16</output></div><input id="frame-count" type="range" min="0" max="6" step="1" value="4" aria-valuetext="16 exposures"><div class="range-ticks" aria-hidden="true"><span>1</span><span>2</span><span>4</span><span>8</span><span>16</span><span>32</span><span>64</span></div></div><div class="gain-panel"><span>Ideal S/N gain</span><strong id="gain">4.00×</strong></div></div>
+      </div>
+      <p class="experiment-note" id="stack-status" aria-live="polite">Generating simulated exposures…</p>
+      <div class="stack-caption"><p>Each frame samples the same simulated sky with fresh photon and read noise. The mean preserves the signal while the random fluctuations shrink. Under these conditions, four times as many exposures doubles the signal-to-noise ratio.</p><button class="text-link notes-trigger" type="button" data-note="noise">Read the model <svg class="icon"><use href="#i-book"/></svg></button></div>
+    </section>
+  </main>
+  <footer class="shell"><a href="#exhibition" class="brand"><img src="./mark.svg" alt="" width="30" height="30"><span>Photon to Picture</span></a><button type="button" class="notes-trigger footer-notes">Credits &amp; field notes</button><a class="return-link" href="#exhibition">Back to top <svg class="icon"><use href="#i-up"/></svg></a></footer>
+  <dialog id="notes" aria-labelledby="notes-title">
+    <div class="notes-head"><div class="eyebrow"><svg class="icon"><use href="#i-book"/></svg>Exhibition notebook</div><button id="close-notes" aria-label="Close field notes" type="button"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <h2 id="notes-title">Field notes</h2>
+    <section><h3>About the exhibition</h3><p>Three studies follow starlight from a distant source through an instrument to a recorded image. The chapter numbers follow the planned eight-part exhibition.</p></section>
+    <section><h3>Optical models</h3><p>The refractor uses an ideal thin lens. The Newtonian uses a parabolic primary and a flat secondary at 45°. Each diagram traces on-axis rays from one distant point to the focal plane. The tube and camera are schematic.</p><a href="https://science.nasa.gov/universe/telescopes-101/">NASA · Telescopes 101</a></section>
+    <section id="noise-note"><h3>Exposure &amp; stacking</h3><p>A seeded spiral galaxy supplies the expected photoelectrons in each 30-second frame. The camera samples Poisson photon counts and adds Gaussian read noise. A known sky background is subtracted before averaging. Both views use the same display stretch.</p><p>For N equal, perfectly registered exposures with independent noise, the mean has 1/√N of the single-frame noise. Each additional readout contributes noise, so splitting a fixed total exposure time has a cost.</p><a href="https://hst-docs.stsci.edu/acsihb/chapter-9-exposure-time-calculations/9-3-computing-exposure-times">STScI · Computing exposure times</a></section>
+    <section><h3>Photographic plates</h3><p>Andromeda Galaxy by Adam Evans. Resized, WebP-encoded, and cropped for display. <a href="https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg">Original photograph</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></p><p>La Silla Observatory by ESO/José Francisco Salgado (<a href="https://josefrancisco.org/">josefrancisco.org</a>). Converted to WebP and cropped for display. <a href="https://www.eso.org/public/images/potw1319a/">Original photograph</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></section>
+  </dialog>
+</body></html>

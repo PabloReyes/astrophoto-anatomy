@@ -1,0 +1,26 @@
+{
+  "name": "from-photon-to-picture",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A static interactive exhibition on telescope optics and astronomical imaging.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build --base=./",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --experimental-strip-types tests/science.test.ts",
+    "test:browser": "playwright test",
+    "screenshots": "node scripts/capture.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/instrument-serif": "^5.2.0",
+    "@fontsource/dm-sans": "^5.2.0",
+    "@playwright/test": "1.56.1",
+    "typescript": "5.9.3",
+    "vite": "^7.0.0"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "license": "MIT"
+}
