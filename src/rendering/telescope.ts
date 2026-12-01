@@ -44,14 +44,14 @@ function portraitLabels(isLens: boolean) {
   const apertureWidth = isLens ? 54 : 65
   const start = isLens ? 139 : 120, end = isLens ? 409 : 444
   const measurement = `<g class="dimension"><path d="M${apertureLeft} ${apertureY-3}v6m0-3h${apertureWidth}m0-3v6"/>
-    <text x="202" y="79">Aperture</text><path d="M285 ${start}h8m-4 0V${end}m-4 0h8"/>
-    <text text-anchor="middle" transform="translate(305 ${(start+end)/2}) rotate(-90)">${isLens?'Focal length · 500 mm':'Primary focal length · 600 mm (unfolded)'}</text></g>`
+    <text x="202" y="79">Abertura</text><path d="M285 ${start}h8m-4 0V${end}m-4 0h8"/>
+    <text text-anchor="middle" transform="translate(305 ${(start+end)/2}) rotate(-90)">${isLens?'Distancia focal · 500 mm':'Focal primaria · 600 mm (sin plegar)'}</text></g>`
   const parts = isLens
-    ? leader('Objective lens',68,136,157,139)+leader('Focal point',58,344,157,409)+leader('Camera sensor',88,455,149,411)
-      +'<path class="plane" d="M108 409h107"/><text class="plane-label" x="222" y="426">Focal plane</text>'
-    : leader('Secondary mirror',67,161,157,189)+leader('Primary mirror',65,460,157,444)+leader('Camera sensor',245,135,226,183)
-      +leader('Focal point',231,239,226,189)+'<path class="plane" d="M226 165v46"/><text class="plane-label" x="217" y="217">Focal plane</text>'
-  return measurement + leader('Parallel starlight',74,29,150,42) + parts
+    ? leader('Objetivo',68,136,157,139)+leader('Foco',58,344,157,409)+leader('Sensor',88,455,149,411)
+      +'<path class="plane" d="M108 409h107"/><text class="plane-label" x="222" y="426">Plano focal</text>'
+    : leader('Secundario',67,161,157,189)+leader('Primario',65,460,157,444)+leader('Sensor',245,135,226,183)
+      +leader('Foco',231,239,226,189)+'<path class="plane" d="M226 165v46"/><text class="plane-label" x="217" y="217">Plano focal</text>'
+  return measurement + leader('Luz paralela',74,29,150,42) + parts
 }
 
 export function telescopeDrawing(kind: Telescope, portrait = false) {
@@ -62,22 +62,22 @@ export function telescopeDrawing(kind: Telescope, portrait = false) {
     return `<path class="beam" pathLength="1" d="${path}"/><path class="pulse" d="${path}"/>`
   }).join('')
   const annotations = isLens
-    ? leader('Objective lens',268,57,242,119)+leader('Camera sensor',771,75,745,143)+leader('Focal point',764,244,740,173)
-    : leader('Secondary mirror',443,66,340,178)+leader('Primary mirror',749,68,804,123)+leader('Camera sensor',240,37,316,44)+leader('Focal point',424,24,333,45)
+    ? leader('Objetivo',268,57,242,119)+leader('Sensor',771,75,745,143)+leader('Foco',764,244,740,173)
+    : leader('Secundario',443,66,340,178)+leader('Primario',749,68,804,123)+leader('Sensor',240,37,316,44)+leader('Foco',424,24,333,45)
   const apTop = model.axis-model.aperture/2, apBottom = model.axis+model.aperture/2
   const focalRule = isLens
-    ? '<path d="M240 269v12m0-6H740m0-6v12"/><text x="490" y="299" text-anchor="middle">Focal length · 500 mm</text>'
-    : '<path d="M205 269v12m0-6H805m0-6v12"/><text x="505" y="299" text-anchor="middle">Primary focal length · 600 mm (unfolded)</text>'
+    ? '<path d="M240 269v12m0-6H740m0-6v12"/><text x="490" y="299" text-anchor="middle">Distancia focal · 500 mm</text>'
+    : '<path d="M205 269v12m0-6H805m0-6v12"/><text x="505" y="299" text-anchor="middle">Focal primaria · 600 mm (sin plegar)</text>'
   const desktopLabels = `${annotations}
-  ${leader('Parallel starlight',84,75,116,model.axis-32)}
-  <g class="dimension"><path d="M140 ${apTop}h10m-5 0V${apBottom}m-5 0h10"/><text x="114" y="258" text-anchor="middle">Aperture</text><path d="M118 241l26 -14"/>
+  ${leader('Luz paralela',84,75,116,model.axis-32)}
+  <g class="dimension"><path d="M140 ${apTop}h10m-5 0V${apBottom}m-5 0h10"/><text x="114" y="258" text-anchor="middle">Abertura</text><path d="M118 241l26 -14"/>
   ${focalRule}</g>
-  ${isLens?'<path class="plane" d="M740 113v117"/><text class="plane-label" x="751" y="119">Focal plane</text>':'<path class="plane" d="M290 45h87"/><text class="plane-label" x="115" y="59">Focal plane</text><path class="plane" d="M204 55l86 -10"/>'}
+  ${isLens?'<path class="plane" d="M740 113v117"/><text class="plane-label" x="751" y="119">Plano focal</text>':'<path class="plane" d="M290 45h87"/><text class="plane-label" x="115" y="59">Plano focal</text><path class="plane" d="M204 55l86 -10"/>'}
   `
   const width = portrait ? 350 : 885, height = portrait ? 484 : 328
   return `<svg class="${portrait ? 'portrait' : 'landscape'}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="opt-title opt-desc" xmlns="http://www.w3.org/2000/svg">
-  <title id="opt-title">${isLens?'Refracting':'Newtonian reflecting'} telescope optical cutaway</title>
-  <desc id="opt-desc">${isLens?'Parallel rays bend at the objective and converge at the detector.':'Parallel rays reflect off a parabolic primary, then a flat diagonal redirects them to the side-mounted sensor.'}</desc>
+  <title id="opt-title">Corte óptico del telescopio ${isLens?'refractor':'newtoniano'}</title>
+  <desc id="opt-desc">${isLens?'Los rayos paralelos convergen en el detector tras atravesar la lente.':'El espejo primario concentra los rayos y el secundario los dirige al sensor lateral.'}</desc>
   ${definitions}<rect width="${width}" height="${height}" fill="url(#grid)"/>
   <g transform="${portrait ? 'translate(250 9) scale(.54) rotate(90)' : ''}">
     <path d="M25 173H857" stroke="#56646d" stroke-dasharray="5 7"/>

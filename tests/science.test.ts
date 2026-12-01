@@ -79,3 +79,62 @@ test('the shared display stretch is finite, monotone and bounded', () => {
   assert.equal(values[0],0)
   assert.equal(values.at(-1),1)
 })
+
+import { BACKGROUND, calibrate, capture, demosaic, detector, filterIndex, stretch, WHITE } from '../src/science/darkroom.ts'
+
+test('a matched dark contains the bias and a normalized flat corrects the multiplicative response', () => {
+  const pixels = new Uint8ClampedArray(128*96*4).fill(100)
+  const d = detector(pixels,128,96)
+  for (let i=0; i<d.source.length; i++) {
+    const raw = d.bias[i] + d.dark[i] + d.flat[i]*(d.source[i]+BACKGROUND)
+    assert.ok(Math.abs(calibrate(raw,d.bias[i],d.dark[i],d.flat[i])-d.source[i]) < 1e-10)
+    assert.ok(d.flat[i]>0 && d.flat[i]<=1)
+  }
+})
+
+test('dark, bias and flat samples are independent of the object in the telescope', () => {
+  const size = 40*32*4
+  const faint = detector(new Uint8ClampedArray(size),40,32)
+  const bright = detector(new Uint8ClampedArray(size).fill(175),40,32)
+  for (const kind of ['dark','flat','bias'] as const) {
+    assert.deepEqual(capture(faint,kind,0),capture(bright,kind,0))
+    assert.notDeepEqual(capture(faint,kind,0),capture(faint,kind,1))
+  }
+  assert.notDeepEqual(capture(faint,'light'),capture(bright,'light'))
+  assert.deepEqual(capture(faint,'light',1),capture(faint,'light',1))
+})
+
+test('averaging independent calibrated RGGB exposures reduces the measured RMS noise', () => {
+  const d = detector(new Uint8ClampedArray(80*72*4).fill(71),80,72)
+  const sum = new Float64Array(d.source.length)
+  let first = 0
+  for (let frame=0; frame<16; frame++) {
+    const light = capture(d,'light',frame)
+    for (let i=0; i<sum.length; i++) {
+      const error = calibrate(light[i],d.bias[i],d.dark[i],d.flat[i])-d.source[i]
+      if (!frame) first += error**2
+      sum[i] += error
+    }
+  }
+  const last = sum.reduce((total,x) => total+(x/16)**2,0)
+  assert.ok(Math.abs(Math.sqrt(first/last)-4)<.2)
+})
+
+test('Bayer demosaicing preserves each measurement and reconstructs a uniform color at the edges', () => {
+  const bands = [8,4,2], w = 12, h = 10
+  const mosaic = Float32Array.from({ length:w*h },(_,i)=>bands[filterIndex(i%w,Math.floor(i/w))])
+  const rgb = demosaic(mosaic,w,h)
+  for (let i=0; i<mosaic.length; i++) assert.deepEqual(Array.from(rgb.slice(i*3,i*3+3)),bands)
+  mosaic[17] = 50
+  assert.equal(demosaic(mosaic,w,h)[17*3+filterIndex(17%w,Math.floor(17/w))],50)
+})
+
+test('screen stretch keeps the linear endpoint and lifts faint values monotonically', () => {
+  assert.equal(stretch(WHITE/5,0),.2)
+  assert.ok(stretch(WHITE/5,20)>.2)
+  for (const strength of [0,1,16,48]) {
+    const values = [-20,0,.2,2,20,65,1000].map(x => stretch(x,strength))
+    assert.ok(values.every(x=>Number.isFinite(x) && x>=0 && x<=1))
+    assert.deepEqual(values,[...values].sort((a,b)=>a-b))
+  }
+})

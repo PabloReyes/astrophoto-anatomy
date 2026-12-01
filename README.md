@@ -2,19 +2,19 @@
 
 *The science of capturing the universe.*
 
-A self-contained interactive exhibition about how telescopes collect light and how a camera turns it into a photograph. The opening milestone follows a galaxy’s light to Earth, traces it through two telescope designs, and lets visitors recover a faint signal by averaging independent exposures.
+An interactive light table for a first encounter with astrophotography. The visitor stays with one observation of the Orion Nebula while operating a simulated camera, examining its calibration frames and reconstructing the color recorded by a Bayer sensor. The visitor interface is in Spanish.
 
-![Opening plate and chapter index](docs/previews/opening.jpg)
+![Interactive Orion light table](docs/previews/mesa.jpg)
 
-Opening photograph by Adam Evans. La Silla photograph by ESO/José Francisco Salgado ([josefrancisco.org](https://josefrancisco.org/)). [Image sources, licenses and modifications](docs/assets.md)
+## Try the experiment
 
-## On view
+- Release the shutter twice. The nebula holds its position while individual pixels fluctuate.
+- Cover the telescope, illuminate its aperture evenly, or select the shortest exposure. Inspect the resulting dark, flat or bias frame, then compare its correction on the same field.
+- Average up to 120 aligned, 30-second lights. A movable divider compares one exposure with the calculated stack.
+- Sample a patch of Orion to read four neighboring RGGB sites. Isolate the red, green and blue intensities and combine them into a color image.
+- Stretch the display brightness while watching the histogram. The linear measurements stay available for comparison.
 
-- **01 · Light.** Explore a real Andromeda plate and the night sky above La Silla Observatory.
-- **02 · Inside a telescope.** Switch between an ideal refractor and a Newtonian reflector. Follow incident rays to the focal plane, toggle annotations, or pause propagation. The drawing adapts to portrait screens.
-- **06 · Stacking.** Compare one simulated 30-second exposure with a numerical mean of up to 64. The experiment samples photon and read noise for every frame and keeps a fixed display stretch.
-
-[Desktop optics](docs/previews/newtonian.jpg) · [Mobile optics](docs/previews/mobile-optics.jpg) · [Stacking experiment](docs/previews/stacking.jpg) · [Mobile opening](docs/previews/mobile.jpg)
+The reference photograph is by Romain Guy. The detector model uses its published image as a visual template to synthesize a new observation. [Calibration preview](docs/previews/darks.jpg) · [RGB inspection](docs/previews/color.jpg) · [Mobile light table](docs/previews/mesa-movil.jpg)
 
 ## Run locally
 
@@ -44,10 +44,10 @@ Run `npm run dev -- --port 4173` in one terminal and `npm run screenshots` in an
 
 | Location | Responsibility |
 | --- | --- |
-| `index.html` | Semantic chapters, navigation, controls and notes |
+| `index.html` | Light table, viewer, navigation and notebook |
 | `src/style.css` | Editorial typography, instrument styling, responsive layout and motion |
 | `src/main.ts` | Interaction state, accessibility and Canvas presentation |
-| `src/science/` | Pure TypeScript ray geometry, synthetic scene, noise sampling and stacking |
+| `src/science/` | Ray geometry, RGGB sampling, calibration, noise, demosaicing and display transfer |
 | `src/rendering/` | SVG optical section and the numerical exposure worker |
 | `public/` | Bundled photographs, technical artwork and third-party font licenses |
 | `tests/` | Scientific invariants and Playwright acceptance checks |
@@ -60,6 +60,6 @@ In the repository’s **Settings → Pages**, select **GitHub Actions** as the s
 
 ## Design, science and licensing
 
-The exhibition brief records the eight-chapter sequence, art direction, engineering boundaries, implementation plan and measurable milestone checks. The science notes document the assumptions behind the optics, exposure model and noise comparison. [Exhibition brief](docs/exhibition.md) · [Scientific models and references](docs/science.md)
+The design notes describe the learning questions and gestures behind the current prototype. The science notes document the optical and detector models and their assumptions. [Exhibition brief](docs/exhibition.md) · [Scientific models and references](docs/science.md)
 
 Original software and original illustrations use the MIT license. Photographs retain their individual Creative Commons licenses, and the fonts use the SIL Open Font License. Screenshots include those credited works. [MIT license](LICENSE) · [Asset attribution](docs/assets.md)

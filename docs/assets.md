@@ -2,6 +2,10 @@
 
 These photographic plates are bundled with the exhibition. The links below identify the source material and its license.
 
+## Orion light table
+
+The light table uses Romain Guy’s photograph of the Orion Nebula, released under CC0 1.0. The bundled WebP is a resized version of the published image. Its screen RGB values provide the scene template for the simulated camera. [Original and license](https://commons.wikimedia.org/wiki/File:Orion_Nebula_(M42)_(50670934262).jpg)
+
 ## M31, the Andromeda Galaxy (now with h-alpha)
 
 Adam Evans photographed the disk and dust lanes of M31. The published color image includes hydrogen-alpha observations. Wikimedia Commons records its original Creative Commons release and the contemporaneous Flickr license review. [Photograph and license record](https://commons.wikimedia.org/wiki/File%3AAndromeda_Galaxy_%28with_h-alpha%29.jpg) · [Creative Commons Attribution 2.0 Generic](https://creativecommons.org/licenses/by/2.0/)
@@ -22,4 +26,4 @@ The project’s software license covers its original code. These third-party pho
 
 Instrument Serif and DM Sans are distributed with their copyright notices under the SIL Open Font License 1.1. Fontsource supplies the local Latin webfont subsets at build time. [Instrument Serif license](../public/licenses/instrument-serif.txt) · [DM Sans license](../public/licenses/dm-sans.txt)
 
-The exhibition mark, optical drawings and procedural galaxy are original project artwork. The simulated frames use a generated analytic scene. No third-party dataset enters the detector calculation.
+The exhibition mark, optical drawings and procedural galaxy are original project artwork. The earlier monochrome galaxy study uses a generated analytic scene. The current light table uses the Orion template described above.
