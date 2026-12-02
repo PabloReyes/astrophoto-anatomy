@@ -95,10 +95,6 @@
     <!-- Main Interactive Observatory Stage + Console -->
     <main class="obs-workspace">
       <section class="stage-panel" aria-label="Visor astronómico interactivo">
-        <div class="stage-overlay-tools">
-          <button type="button" id="btn-loupe" class="chip-btn" aria-pressed="false" hidden>🔍 Lupa 4× (L)</button>
-        </div>
-
         <div id="stage-viewport" class="stage-viewport">
           <canvas id="optics-canvas" class="stage-canvas" aria-label="Banco óptico animado del telescopio"></canvas>
           <canvas id="tracking-canvas" class="stage-canvas" hidden aria-label="Simulación de montura ecuatorial, rotación terrestre y autoguiado"></canvas>
@@ -219,5 +215,16 @@
       </span>
     </div>
   </section>
+  <!-- Subtle Mobile-Only Desktop Recommendation Toast -->
+  <div id="mobile-desktop-hint" class="mobile-desktop-hint" role="status" aria-live="polite" hidden>
+    <svg class="mobile-hint-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M9 20h6M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <span id="mobile-desktop-hint-text">Esta guía se ve mejor en ordenador</span>
+    <button type="button" id="mobile-desktop-hint-close" class="mobile-hint-close" aria-label="Cerrar aviso">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
 </body>
 </html>

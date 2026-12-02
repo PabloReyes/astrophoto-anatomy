@@ -219,6 +219,10 @@ export interface UIMessages {
     replayBtn: string
     exploreBtn: string
   }
+  mobileHint: {
+    text: string
+    closeLabel: string
+  }
   opticsCanvas: {
     earth: string
     photonVoyage: (distance: string) => string
@@ -520,6 +524,10 @@ export const MESSAGES: Record<Lang, UIMessages> = {
       replayBtn: '↺ Repetir recorrido narrado',
       exploreBtn: 'Explorar libremente',
     },
+    mobileHint: {
+      text: 'Esta guía se ve mejor en ordenador',
+      closeLabel: 'Cerrar aviso',
+    },
     opticsCanvas: {
       earth: 'LA TIERRA',
       photonVoyage: (dist) => `VIAJE DE LOS FOTONES · ${dist}`,
@@ -819,6 +827,10 @@ export const MESSAGES: Record<Lang, UIMessages> = {
       titleHtml: 'Technique, patience,<br><em>and real light.</em>',
       replayBtn: '↺ Replay narrated tour',
       exploreBtn: 'Explore freely',
+    },
+    mobileHint: {
+      text: 'This guide is best experienced on desktop',
+      closeLabel: 'Dismiss notice',
     },
     opticsCanvas: {
       earth: 'EARTH',

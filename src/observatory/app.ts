@@ -361,6 +361,7 @@ class ObservatoryApp {
     this.bindViewportInteractions()
     this.syncStaticLocale()
     this.syncTargetChrome()
+    this.maybeShowMobileDesktopHint()
     this.setStage(this.readInitialStage(), false)
     this.loadObservation()
     this.startLoop()
@@ -406,10 +407,13 @@ class ObservatoryApp {
       el('btn-next-label').textContent = meta.nextLabel
     }
 
+    const statusEl = el('stage-status')
     if (!this.loading) {
-      el('stage-status').innerHTML = this.target.statusCreditHtml
+      statusEl.textContent = ''
+      statusEl.hidden = true
     } else {
-      el('stage-status').textContent = this.msg.workspace.simulatingStatus(this.target.fullName)
+      statusEl.hidden = false
+      statusEl.textContent = this.msg.workspace.simulatingStatus(this.target.fullName)
     }
 
     this.renderConsoleControls()
@@ -466,7 +470,6 @@ class ObservatoryApp {
 
     // Workspace & Canvases
     document.querySelector<HTMLElement>('.stage-panel')?.setAttribute('aria-label', m.workspace.stagePanelAria)
-    el('btn-loupe').textContent = m.workspace.loupeBtn
     el('optics-canvas').setAttribute('aria-label', m.workspace.opticsCanvasAria)
     el('tracking-canvas').setAttribute('aria-label', m.workspace.trackingCanvasAria)
     el('stage-canvas').setAttribute('aria-label', m.workspace.stageCanvasAria)
@@ -500,6 +503,45 @@ class ObservatoryApp {
     if (finaleReplay) finaleReplay.textContent = m.finale.replayBtn
     const finaleExplore = document.querySelector<HTMLElement>('#finale-explore span')
     if (finaleExplore) finaleExplore.textContent = m.finale.exploreBtn
+
+    // Mobile desktop-recommendation toast
+    const mobileHintText = document.getElementById('mobile-desktop-hint-text')
+    if (mobileHintText) mobileHintText.textContent = m.mobileHint.text
+    const mobileHintClose = document.getElementById('mobile-desktop-hint-close')
+    mobileHintClose?.setAttribute('aria-label', m.mobileHint.closeLabel)
+  }
+
+  private maybeShowMobileDesktopHint() {
+    const toast = document.getElementById('mobile-desktop-hint')
+    if (!toast) return
+    const isNarrow = window.innerWidth <= 900 || window.matchMedia?.('(pointer: coarse)').matches
+    if (!isNarrow) return
+
+    const storageKey = 'astrophoto-mobile-hint-shown'
+    try {
+      if (sessionStorage.getItem(storageKey)) return
+      sessionStorage.setItem(storageKey, '1')
+    } catch {
+      // ignore restricted storage contexts
+    }
+
+    let hideTimer = 0
+    const dismiss = () => {
+      window.clearTimeout(hideTimer)
+      toast.classList.remove('visible')
+      window.setTimeout(() => {
+        toast.hidden = true
+      }, 360)
+    }
+
+    document.getElementById('mobile-desktop-hint-close')?.addEventListener('click', dismiss, { once: true })
+
+    window.setTimeout(() => {
+      toast.hidden = false
+      void toast.offsetWidth
+      toast.classList.add('visible')
+      hideTimer = window.setTimeout(dismiss, 5500)
+    }, 350)
   }
 
   private syncTargetChrome() {
@@ -747,11 +789,6 @@ class ObservatoryApp {
       }
     })
 
-    el('btn-loupe').addEventListener('click', () => {
-      this.state.loupeActive = !this.state.loupeActive
-      el('btn-loupe').setAttribute('aria-pressed', String(this.state.loupeActive))
-    })
-
     el('btn-autoguide').addEventListener('click', () => {
       if (this.autoGuide.isActive()) this.autoGuide.stop()
       else this.autoGuide.start(0)
@@ -770,9 +807,6 @@ class ObservatoryApp {
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault()
         this.navigateStage(Math.max(0, this.stageIndex - 1))
-      } else if (e.key.toLowerCase() === 'l' && this.stageIndex >= 3) {
-        this.state.loupeActive = !this.state.loupeActive
-        el('btn-loupe').setAttribute('aria-pressed', String(this.state.loupeActive))
       }
     })
   }
@@ -830,7 +864,9 @@ class ObservatoryApp {
     const target = this.target
     this.loading = true
     this.shotSeed = shotSeed
-    el('stage-status').textContent = this.msg.workspace.simulatingStatus(target.fullName)
+    const statusEl = el('stage-status')
+    statusEl.hidden = false
+    statusEl.textContent = this.msg.workspace.simulatingStatus(target.fullName)
 
     const img = new Image()
     img.src = target.src
@@ -859,7 +895,9 @@ class ObservatoryApp {
       }
       this.loading = false
       this.stageRenderer.setPipelineData(data)
-      el('stage-status').innerHTML = this.target.statusCreditHtml
+      const doneStatus = el('stage-status')
+      doneStatus.textContent = ''
+      doneStatus.hidden = true
       if (this.state.stage === 'ocular') this.stageRenderer.triggerOcularApproach()
       if (this.state.stage === 'color') this.updateBayerReadout()
       if (this.state.stage === 'revelado') this.renderConsoleControls()
@@ -884,11 +922,6 @@ class ObservatoryApp {
     el('optics-canvas').hidden = !isOptics
     el('tracking-canvas').hidden = !isTracking
     el('stage-canvas').hidden = isOptics || isTracking
-    el('btn-loupe').hidden = isOptics || isTracking || meta.id === 'ocular'
-    if (isOptics || isTracking || meta.id === 'ocular') {
-      this.state.loupeActive = false
-      el('btn-loupe').setAttribute('aria-pressed', 'false')
-    }
 
     const guided = this.autoGuide.isActive()
 
@@ -1385,9 +1418,6 @@ class ObservatoryApp {
             )
             .join('')}
         </div>
-        <p class="photo-credit">
-          ${this.target.consoleCreditHtml}
-        </p>
       </div>`
 
     el<HTMLInputElement>('stretch-slider').addEventListener('input', (e) => {

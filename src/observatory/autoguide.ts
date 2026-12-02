@@ -299,6 +299,9 @@ export class AutoGuideController {
     this.active = true
     this.paused = false
     this.dock.hidden = false
+    if (this.isCompactLayout()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
     this.onStateChange(true)
     this.startChapter(chapterIndex)
   }
@@ -436,7 +439,48 @@ export class AutoGuideController {
     }
   }
 
-  private movePointerTo(el: HTMLElement): { cx: number; cy: number } {
+  private isCompactLayout(): boolean {
+    return window.innerWidth <= 1080
+  }
+
+  private isElementVisibleInViewport(el: HTMLElement): boolean {
+    const rect = el.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return false
+    const cx = rect.left + rect.width / 2
+    const cy = rect.top + rect.height / 2
+    return cx >= 0 && cx <= window.innerWidth && cy >= 0 && cy <= window.innerHeight
+  }
+
+  /**
+   * Scrolls ONLY the desktop side-by-side console pane internally.
+   * On mobile/stacked layouts (<= 1080px), never scrolls the window so the main
+   * nebula stage and subtitles stay pinned in view during the guided tour.
+   */
+  private scrollWithinConsoleOnly(target: HTMLElement) {
+    if (this.isCompactLayout()) return
+    const scroller = document.getElementById('console-scroll')
+    if (!scroller || !scroller.contains(target)) return
+    const sRect = scroller.getBoundingClientRect()
+    const tRect = target.getBoundingClientRect()
+    const margin = 16
+    if (tRect.top < sRect.top + margin) {
+      scroller.scrollTo({
+        top: Math.max(0, scroller.scrollTop + (tRect.top - sRect.top) - margin),
+        behavior: 'smooth',
+      })
+    } else if (tRect.bottom > sRect.bottom - margin) {
+      scroller.scrollTo({
+        top: scroller.scrollTop + (tRect.bottom - sRect.bottom) + margin,
+        behavior: 'smooth',
+      })
+    }
+  }
+
+  private movePointerTo(el: HTMLElement): { cx: number; cy: number } | null {
+    if (!this.isElementVisibleInViewport(el)) {
+      this.pointerEl.classList.remove('visible')
+      return null
+    }
     const rect = el.getBoundingClientRect()
     const cx = rect.left + rect.width / 2
     const cy = rect.top + rect.height / 2
@@ -466,7 +510,7 @@ export class AutoGuideController {
     const target = document.querySelector<HTMLElement>(action.selector)
     if (!target) return
 
-    target.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    this.scrollWithinConsoleOnly(target)
     this.movePointerTo(target)
     target.classList.add('ag-spotlight')
 
@@ -481,7 +525,7 @@ export class AutoGuideController {
         const fresh = document.querySelector<HTMLElement>(action.selector)
         if (!fresh) return
         const pos = this.movePointerTo(fresh)
-        this.triggerRipple(pos.cx, pos.cy)
+        if (pos) this.triggerRipple(pos.cx, pos.cy)
         fresh.click()
         window.setTimeout(() => {
           document.querySelector<HTMLElement>(action.selector)?.classList.remove('ag-spotlight')
@@ -504,11 +548,16 @@ export class AutoGuideController {
           input.value = String(snapped)
           input.dispatchEvent(new Event('input', { bubbles: true }))
         }
-        const rect = input.getBoundingClientRect()
-        const min = Number(input.min) || 0
-        const max = Number(input.max) || 100
-        const frac = (snapped - min) / Math.max(1, max - min)
-        this.pointerEl.style.transform = `translate(${(rect.left + frac * rect.width).toFixed(1)}px, ${(rect.top + rect.height / 2).toFixed(1)}px)`
+        if (this.isElementVisibleInViewport(input)) {
+          const rect = input.getBoundingClientRect()
+          const min = Number(input.min) || 0
+          const max = Number(input.max) || 100
+          const frac = (snapped - min) / Math.max(1, max - min)
+          this.pointerEl.style.transform = `translate(${(rect.left + frac * rect.width).toFixed(1)}px, ${(rect.top + rect.height / 2).toFixed(1)}px)`
+          this.pointerEl.classList.add('visible')
+        } else {
+          this.pointerEl.classList.remove('visible')
+        }
 
         if (p < 1) {
           const id = requestAnimationFrame(animateSlider)
