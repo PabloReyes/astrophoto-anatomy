@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Interactive 9-stage visual observatory explaining astrophotography from photon capture and telescope optics to stacking, calibration, RGB reconstruction, and post-processing.",
   "author": "Pablo Reyes <https://pabloreyes.es>",
-  "homepage": "https://pabloreyes.github.io/astrophoto-anatomy/",
+  "homepage": "https://pabloreyes.es/astrophoto-anatomy/",
   "keywords": [
     "astrophotography",
     "astronomy",

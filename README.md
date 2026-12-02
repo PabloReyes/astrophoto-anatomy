@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    <a href="https://pabloreyes.github.io/astrophoto-anatomy/"><strong>Explore the live observatory →</strong></a>
+    <a href="https://pabloreyes.es/astrophoto-anatomy/"><strong>Explore the live observatory →</strong></a>
   </p>
 
   <p>
