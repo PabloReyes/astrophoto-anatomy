@@ -1,69 +1,218 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1016"><meta name="description" content="Experimenta con una cámara astronómica simulada. Captura Orión, calibra el sensor y descubre de dónde sale el color.">
-  <title>Mesa de luz · Photon to Picture</title><link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <script type="module" src="./src/main.ts"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05070c">
+  <meta name="description" content="Observatorio interactivo de astrofotografía: óptica, ocular, lights, apilado, darks, flats, bias, matriz Bayer RGB y revelado no lineal.">
+  <title>De Fotón a Galaxia · Observatorio Interactivo · Photon to Picture</title>
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <script>
+    if (['#captura', '#calibracion', '#apilado', '#color', '#revelado'].includes(location.hash)) {
+      location.replace('./mesa.html' + location.search + location.hash);
+    }
+  </script>
+  <script type="module" src="/src/observatory/app.ts"></script>
 </head>
 <body>
-  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
-    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 3 5v14q5-2 9 1 4-3 9-1V5q-5-2-9 1Zm0 0v14"/></symbol>
-    <symbol id="scope" viewBox="0 0 24 24"><path d="m3 9 13-6 3 6-13 6zM7 15l-3 1-2-4 3-1m6 2 2 3m-1-2-5 7m5-7 6 7"/></symbol>
-    <symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
-    <symbol id="move" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-5-9v14"/></symbol>
-    <symbol id="maximize" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
-    <symbol id="sensor" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/><path d="M8 1v4m4-4v4m4-4v4M8 19v4m4-4v4m4-4v4M1 8h4m-4 4h4m-4 4h4m14-8h4m-4 4h4m-4 4h4"/><rect x="9" y="9" width="6" height="6"/></symbol>
-    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/></symbol>
-    <symbol id="layers" viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zm0 5 9 5 9-5M3 17l9 5 9-5"/></symbol>
-  </defs></svg>
-  <header class="mast"><div class="top-inner"><a href="#captura" class="brand"><img src="./mark.svg" alt="" width="34" height="34"><span>Photon to Picture</span></a><span class="mast-divider"></span><span class="mast-title">Mesa de luz</span>
-    <nav aria-label="Instrumentos"><button id="open-optics"><svg><use href="#scope"/></svg>Óptica</button><button id="open-notes"><svg><use href="#book"/></svg>Cuaderno</button></nav>
-  </div></header>
-  <main class="room">
-    <div class="room-head"><div><p class="kicker"><i></i>Observación de cielo profundo</p><h1>Nebulosa de <em>Orión</em></h1></div><div class="object"><svg><use href="#target"/></svg><div><span>Catálogo Messier</span><strong>M 42 <b>/</b> NGC 1976</strong></div></div></div>
-    <div class="bench">
-      <figure class="viewer">
-        <div class="plate-head"><span class="plate-title"><svg><use href="#sensor"/></svg> Visor de observación</span><span class="mode" id="view-mode">Comparador</span></div>
-        <div class="screen" id="screen">
-          <img id="reference" src="./images/orion.webp" alt="Nebulosa de Orión con filamentos rojizos y un núcleo brillante." draggable="false" fetchpriority="high">
-          <canvas id="right-image" role="img" aria-label="Resultado de la observación simulada" hidden></canvas>
-          <div class="left-layer" id="left-layer"><canvas id="left-image" role="img" aria-label="Lectura del sensor simulado"></canvas></div>
-          <span class="plate-label left-label" id="left-label">Light simulado</span><span class="plate-label right-label" id="right-label">Fotografía de referencia</span>
-          <div class="divider" id="divider" aria-hidden="true"><span><svg><use href="#move"/></svg></span></div>
-          <input type="range" min="0" max="100" value="34" id="wipe" aria-label="Comparar las dos imágenes" aria-valuetext="34 % de la vista izquierda">
-          <div id="probe" hidden aria-hidden="true"></div>
-        </div>
-        <figcaption class="plate-foot"><span><svg id="hint-icon"><use href="#move"/></svg><span id="view-hint">Desliza la línea para comparar.</span></span><button id="expand" aria-label="Ampliar el visor"><svg><use href="#maximize"/></svg></button></figcaption>
-      </figure>
-      <section class="lesson" aria-labelledby="question">
-        <div class="lesson-body"><div class="step-kicker"><span id="step-num">01 / 05</span><i></i><span id="step-name">Captura</span></div>
-        <h2 tabindex="-1" id="question">¿Qué ve<br>la cámara?</h2>
-        <p id="description" class="description"></p>
-        <div id="controls" class="controls"></div></div>
-        <div class="step-actions"><button id="next" class="primary"><span>Calibrar la toma</span><svg><use href="#arrow"/></svg></button></div>
-      </section>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- Full-Viewport Cinematic Hero Introduction -->
+  <section id="hero-intro" class="hero-intro" aria-label="Introducción a Photon to Picture">
+    <div class="hero-bg" aria-hidden="true">
+      <img src="./images/andromeda.webp" alt="" decoding="async" fetchpriority="high">
+      <div class="hero-vignette"></div>
     </div>
-    <nav class="process" aria-label="Explorar la observación"><div class="process-head"><h2>Secuencia de revelado</h2><span class="process-rule"></span><span class="process-count" id="progress">01 / 05</span></div>
-      <div class="stations">
-        <a data-step="0" href="#captura"><span class="thumb capture-thumb"></span><span><small>01</small>Captura</span></a>
-        <a data-step="1" href="#calibracion"><span class="thumb calibration-thumb"><i></i></span><span><small>02</small>Calibración</span></a>
-        <a data-step="2" href="#apilado"><span class="thumb stack-thumb"><i></i></span><span><small>03</small>Apilado</span></a>
-        <a data-step="3" href="#color"><span class="thumb color-thumb"></span><span><small>04</small>Color</span></a>
-        <a data-step="4" href="#revelado"><span class="thumb finish-thumb"></span><span><small>05</small>Revelado</span></a>
+
+    <div class="hero-topbar">
+      <div class="brand-lockup">
+        <img src="/mark.svg" alt="" width="28" height="28">
+        <div>
+          <span class="brand-title">Photon to Picture</span>
+          <span class="brand-sub">Observatorio Interactivo</span>
+        </div>
       </div>
+      <span class="hero-coords">M 31 · ANDRÓMEDA · 2,5 M AÑOS LUZ</span>
+    </div>
+
+    <div class="hero-content">
+      <h1 class="hero-title">¿Cómo se construye<br>una <em>astrofotografía</em>?</h1>
+      <p class="hero-lead">
+        Las fotografías de galaxias o nebulosas no nacen de un solo disparo ni se inventan con ordenador.
+        Descubre cómo atrapamos fotones casi invisibles y los transformamos hasta llegar aquí.
+      </p>
+      <div class="hero-actions">
+        <button type="button" id="hero-start-guided" class="hero-cta primary">
+          <span>▶ Iniciar recorrido narrado</span>
+        </button>
+        <button type="button" id="hero-enter" class="hero-cta secondary">
+          <span>Explorar por mi cuenta</span>
+          <span aria-hidden="true">↓</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <button type="button" id="hero-scroll-cue" class="hero-scroll-cue">
+        <span>Desliza hacia abajo o pulsa para entrar</span>
+        <i class="hero-chevron" aria-hidden="true">↓</i>
+      </button>
+      <span class="hero-credit">
+        Sitio hecho por <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a> · Fotografía de M 31: <a href="https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg" target="_blank" rel="noreferrer">Adam Evans</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>)
+      </span>
+    </div>
+  </section>
+
+  <div class="obs-shell">
+    <!-- Top HUD -->
+    <header class="obs-header">
+      <a href="./" class="brand-lockup">
+        <img src="/mark.svg" alt="" width="28" height="28">
+        <div>
+          <span class="brand-title">Photon to Picture</span>
+          <span class="brand-sub">Observatorio Interactivo</span>
+        </div>
+      </a>
+
+      <div class="hud-center">
+        <div class="target-pill" aria-label="Objeto observado">
+          <i class="dot" aria-hidden="true"></i>
+          <span>M 31 · Galaxia de Andrómeda</span>
+        </div>
+      </div>
+
+      <nav class="hud-actions" aria-label="Herramientas">
+        <button type="button" id="btn-autoguide" class="hud-btn play-tour" aria-pressed="false">▶ Autoguía narrada</button>
+      </nav>
+    </header>
+
+    <!-- Main Interactive Observatory Stage + Console -->
+    <main class="obs-workspace">
+      <section class="stage-panel" aria-label="Visor astronómico interactivo">
+        <div class="stage-overlay-tools">
+          <button type="button" id="btn-loupe" class="chip-btn" aria-pressed="false" hidden>🔍 Lupa 4× (L)</button>
+        </div>
+
+        <div id="stage-viewport" class="stage-viewport">
+          <canvas id="optics-canvas" class="stage-canvas" aria-label="Banco óptico animado del telescopio"></canvas>
+          <canvas id="tracking-canvas" class="stage-canvas" hidden aria-label="Simulación de montura ecuatorial, rotación terrestre y autoguiado"></canvas>
+          <canvas id="stage-canvas" class="stage-canvas" hidden aria-label="Simulación física del sensor astronómico"></canvas>
+        </div>
+
+        <!-- Integrated Cinema Subtitles (below image) + Bottom-Right Audio Controls -->
+        <div id="autoguide-dock" class="autoguide-dock" role="region" aria-label="Modo Autoguía narrado" hidden>
+          <div class="ag-progress"><div id="ag-progress-fill" class="ag-progress-fill"></div></div>
+          <div class="ag-body">
+            <div class="ag-caption-col">
+              <p id="ag-subtitle" class="ag-subtitle" aria-live="polite"></p>
+            </div>
+            <div class="ag-corner-panel">
+              <div class="ag-meta">
+                <span id="ag-chapter" class="ag-chapter">01 · Fotones</span>
+                <span id="ag-bars" class="ag-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              </div>
+              <div class="ag-controls">
+                <button type="button" id="ag-prev" class="ag-ctrl" aria-label="Capítulo anterior" title="Capítulo anterior">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5.5" width="2.4" height="13" rx="1.2" fill="currentColor"/><path d="M18.2 6.3a1.3 1.3 0 0 0-2-.95l-7.8 5.4a1.3 1.3 0 0 0 0 2.14l7.8 5.4a1.3 1.3 0 0 0 2-.95V6.3Z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" id="ag-play-pause" class="ag-ctrl primary" aria-label="Pausar autoguía" title="Pausar / Reanudar">
+                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.8" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.8" fill="currentColor"/></svg>
+                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 5.8a1.4 1.4 0 0 1 2.15-1.18l9.1 5.8a1.4 1.4 0 0 1 0 2.36l-9.1 5.8A1.4 1.4 0 0 1 8.2 17.4V5.8Z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" id="ag-next" class="ag-ctrl" aria-label="Siguiente capítulo" title="Siguiente capítulo">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.8 6.3a1.3 1.3 0 0 1 2-.95l7.8 5.4a1.3 1.3 0 0 1 0 2.14l-7.8 5.4a1.3 1.3 0 0 1-2-.95V6.3Z" fill="currentColor"/><rect x="17.1" y="5.5" width="2.4" height="13" rx="1.2" fill="currentColor"/></svg>
+                </button>
+                <button type="button" id="ag-stop" class="ag-ctrl close" aria-label="Cerrar autoguía" title="Cerrar autoguía">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-footer-bar">
+          <span class="stage-hint"><i class="dot" aria-hidden="true"></i><span id="stage-hint-text">Cargando simulación…</span></span>
+          <span id="stage-status">Inicializando sensor…</span>
+        </div>
+      </section>
+
+      <!-- Right Storytelling & Controls Console -->
+      <aside class="console-panel" aria-label="Consola de explicación y controles">
+        <div id="console-scroll" class="console-scroll">
+          <div class="stage-eyebrow">
+            <span id="step-pill" class="step-pill">01 / 09</span>
+            <span id="step-eyebrow">Captura de fotones</span>
+          </div>
+          <h1 id="stage-heading" class="stage-heading">Recoger luz de hace <em>millones de años.</em></h1>
+          <p id="stage-copy" class="stage-copy"></p>
+          <div id="console-dynamic"></div>
+        </div>
+
+        <div class="console-footer">
+          <button type="button" id="btn-prev" class="nav-ghost">← Anterior</button>
+          <button type="button" id="btn-next" class="nav-primary">
+            <span id="btn-next-label">Mirar por el ocular</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom 9-Stage Cinematic Pipeline Timeline -->
+    <nav class="pipeline-rail" aria-label="Fases de creación de una astrofotografía">
+      <div id="pipeline-steps" class="pipeline-steps"></div>
     </nav>
-    <p id="load-status" role="status"></p>
-  </main>
-  <dialog id="notebook"><div class="dialog-head"><span class="kicker"><i></i>Mesa de luz</span><button class="dismiss" aria-label="Cerrar cuaderno"><svg><use href="#close"/></svg></button></div>
-    <h2>Cuaderno de observación</h2>
-    <details open><summary>¿Qué parte es una simulación?</summary><p>La fotografía de referencia muestra Orión. Su imagen publicada sirve de plantilla para una cámara virtual con filtros RGGB. Las tomas, los valores de los píxeles y el ruido se calculan aquí. Los parámetros pertenecen al experimento.</p></details>
-    <details><summary>Lights, darks, flats y bias</summary><p>Un <b>light</b> contiene el cielo. Un <b>dark</b> usa la tapa puesta, la misma exposición, ganancia y temperatura del sensor. Un <b>flat</b> usa luz uniforme con el mismo enfoque y tren óptico para medir el viñeteo y las motas de polvo. Un <b>bias</b> usa la tapa y una exposición mínima para estimar el nivel de lectura.</p><p>En la práctica se combinan varias tomas de calibración para obtener un patrón maestro. Aquí usamos sus valores medios ideales. El dark de igual duración ya incluye el bias. Para el flat corto suponemos despreciable la corriente oscura, restamos el bias y normalizamos su respuesta.</p></details>
-    <details><summary>¿Por qué hay ruido?</summary><p>En dos exposiciones iguales llegan cantidades ligeramente distintas de fotones. El sensor añade fluctuaciones al leer la carga. Los darks corrigen el patrón térmico repetible. Al promediar lights alineados disminuyen las fluctuaciones independientes.</p></details>
-    <details><summary>¿De dónde viene el color?</summary><p>La luz llega con distintas longitudes de onda. En Orión, parte de la emisión roja procede del hidrógeno excitado por estrellas jóvenes. Un filtro rojo del sensor recoge una banda amplia y por sí solo no distingue un elemento químico.</p><p>Los filtros de la cámara miden bandas de luz. El revelado RGB estima los dos canales que faltan en cada posición con ayuda de los vecinos. En banda estrecha se pueden asignar colores de pantalla a emisiones concretas. Esa asignación es una decisión de representación de medidas físicas.</p></details>
-    <p class="source">Fotografía de referencia de Romain Guy. <a href="https://commons.wikimedia.org/wiki/File:Orion_Nebula_(M42)_(50670934262).jpg">Original · CC0</a></p>
-  </dialog>
-  <dialog id="optics"><div class="dialog-head"><span class="kicker"><i></i>Instrumento</span><button class="dismiss" aria-label="Cerrar banco óptico"><svg><use href="#close"/></svg></button></div><h2>Antes del sensor</h2><p>La luz de un punto lejano entra en rayos casi paralelos. Cambia de telescopio y sigue el recorrido hasta la cámara.</p><div class="optics-tools"><div class="segments"><button data-kind="refractor">Refractor</button><button data-kind="newtonian">Newtoniano</button></div><button id="ray-motion" class="minor">Pausar rayos</button></div><div id="optical-drawing"></div><p id="optics-caption" aria-live="polite"></p></dialog>
-</body></html>
+
+    <footer class="obs-footer">
+      <span>Sitio hecho por <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a></span>
+      <span>Fotografía de M 31: <a href="https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg" target="_blank" rel="noreferrer">Adam Evans</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a></span>
+    </footer>
+  </div>
+
+  <!-- Guided Ghost Pointer & Click Sonar Ripple -->
+  <div id="ag-pointer" class="ag-pointer" aria-hidden="true"><span></span></div>
+  <div id="ag-ripple" class="ag-ripple" aria-hidden="true"></div>
+
+  <!-- Full-Viewport Cinematic Tour Finale -->
+  <section id="tour-finale" class="tour-finale" aria-label="Cierre del recorrido" hidden>
+    <div class="finale-bg" aria-hidden="true">
+      <img src="./images/andromeda.webp" alt="" decoding="async">
+      <div class="finale-vignette"></div>
+    </div>
+
+    <div class="finale-topbar">
+      <div class="brand-lockup">
+        <img src="/mark.svg" alt="" width="28" height="28">
+        <div>
+          <span class="brand-title">Photon to Picture</span>
+          <span class="brand-sub">Observatorio Interactivo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="finale-content">
+      <h2 class="finale-title">Luz real, atrapada<br><em>fotón a fotón.</em></h2>
+      <p class="finale-lead">
+        Lo que ves no se ha inventado en un ordenador: son fotones que salieron de Andrómeda hace
+        2,5 millones de años y atravesaron el vacío hasta chocar contra un sensor. La astrofotografía
+        no crea la belleza del universo; solo nos enseña a revelarla con paciencia.
+      </p>
+      <div class="finale-actions">
+        <button type="button" id="finale-replay" class="hero-cta primary">
+          <span>↺ Repetir recorrido narrado</span>
+        </button>
+        <button type="button" id="finale-explore" class="hero-cta secondary">
+          <span>Explorar libremente</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="finale-bottom">
+      <span class="finale-hint">Sitio hecho por <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a></span>
+      <span class="hero-credit">
+        Fotografía de M 31: <a href="https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg" target="_blank" rel="noreferrer">Adam Evans</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>
+      </span>
+    </div>
+  </section>
+</body>
+</html>

@@ -1,0 +1,313 @@
+{
+  "optica": {
+    "file": "autoguia-01-optica.mp3",
+    "duration": 37.57,
+    "cues": [
+      {
+        "start": 0,
+        "end": 0.94,
+        "text": "Bienvenido."
+      },
+      {
+        "start": 1.196,
+        "end": 7.976,
+        "text": "En este recorrido vamos a descubrir cómo se crean las astrofotografías desde el primer fotón hasta la imagen final."
+      },
+      {
+        "start": 8.197,
+        "end": 17.729,
+        "text": "Todo empieza por el telescopio, que no solo sirve para ampliar: es un embudo de luz diseñado para atrapar fotones que llevan millones de años viajando por el espacio."
+      },
+      {
+        "start": 18.135,
+        "end": 25.867,
+        "text": "Existen distintos tipos de telescopio, como los de lentes, llamados refractores, y los de espejos, como los newtonianos."
+      },
+      {
+        "start": 26.204,
+        "end": 37.57,
+        "text": "Todos comparten el mismo objetivo: concentrar esos rayos paralelos en el plano focal, justo donde colocaremos primero el ocular para observar, y después nuestra cámara para fotografiar."
+      }
+    ],
+    "triggers": {
+      "embudo de luz": 12.399,
+      "refractores": 22.361,
+      "newtonianos": 25.055,
+      "plano focal": 30.593,
+      "ocular para observar": 33.519
+    }
+  },
+  "ocular": {
+    "file": "autoguia-02-ocular.mp3",
+    "duration": 31.208,
+    "cues": [
+      {
+        "start": 0,
+        "end": 5.399,
+        "text": "Cuando acercas el ojo al ocular, la vista es mucho más sutil de lo que solemos imaginar."
+      },
+      {
+        "start": 5.759,
+        "end": 12.016,
+        "text": "Nuestra retina solo acumula luz durante unas seis centésimas de segundo antes de reiniciarse;"
+      },
+      {
+        "start": 12.446,
+        "end": 20.41,
+        "text": "por eso, incluso una galaxia gigantesca como Andrómeda aparece apenas como un resplandor grisáceo y difuso."
+      },
+      {
+        "start": 20.77,
+        "end": 31.207,
+        "text": "Y si observamos desde una ciudad, o desde cualquier zona con contaminación lumínica, el brillo del cielo apaga casi por completo esa luz tan tenue."
+      }
+    ],
+    "triggers": {
+      "seis centésimas": 8.533,
+      "desde una ciudad": 21.792,
+      "apaga casi por completo": 27.864
+    }
+  },
+  "seguimiento": {
+    "file": "autoguia-03-montura.mp3",
+    "duration": 41.099,
+    "cues": [
+      {
+        "start": 0,
+        "end": 5.759,
+        "text": "Antes de empezar a fotografiar, tenemos un gran obstáculo: la Tierra no deja de girar."
+      },
+      {
+        "start": 6.211,
+        "end": 15.499,
+        "text": "Si dejamos la cámara sobre un trípode tradicional, quieto y de dos ejes, el movimiento del planeta arrastra las estrellas y las convierte en trazos borrosos."
+      },
+      {
+        "start": 15.836,
+        "end": 24.021,
+        "text": "Por eso usamos una montura ecuatorial motorizada, alineada con la estrella polar, que gira al mismo ritmo que la Tierra pero en sentido contrario."
+      },
+      {
+        "start": 24.357,
+        "end": 29.501,
+        "text": "Aun así, en exposiciones largas aparecen pequeños fallos mecánicos en los engranajes."
+      },
+      {
+        "start": 29.71,
+        "end": 37.523,
+        "text": "Para corregirlos, añadimos un segundo tubo con una cámara guía que vigila una estrella cada segundo y corrige los motores al instante."
+      },
+      {
+        "start": 37.86,
+        "end": 41.099,
+        "text": "Así logramos estrellas perfectamente redondas."
+      }
+    ],
+    "triggers": {
+      "trípode tradicional": 7.674,
+      "montura ecuatorial": 16.892,
+      "segundo tubo con una cámara guía": 31.486
+    }
+  },
+  "light": {
+    "file": "autoguia-04-light.mp3",
+    "duration": 35.062,
+    "cues": [
+      {
+        "start": 0,
+        "end": 12.365,
+        "text": "Con la montura siguiendo el cielo con precisión, acoplamos la cámara y dejamos el obturador abierto durante bastante tiempo: aquí son treinta segundos, aunque en astrofotografía muchas tomas duran varios minutos."
+      },
+      {
+        "start": 12.701,
+        "end": 15.488,
+        "text": "A cada fotografía del cielo la llamamos light."
+      },
+      {
+        "start": 15.825,
+        "end": 25.148,
+        "text": "Ya se adivina el objeto, pero la toma arrastra varios artefactos —como ruido, calor del sensor, polvo o esquinas oscuras— que pronto corregiremos."
+      },
+      {
+        "start": 25.368,
+        "end": 35.062,
+        "text": "Fíjate en lo que ocurre si disparamos varios lights seguidos: el ruido salta de lugar en cada foto, pero los defectos del equipo se quedan siempre en el mismo sitio."
+      }
+    ],
+    "triggers": {
+      "durante bastante tiempo": 5.259,
+      "disparamos varios lights": 26.727
+    }
+  },
+  "apilado": {
+    "file": "autoguia-05-apilado.mp3",
+    "duration": 44.675,
+    "cues": [
+      {
+        "start": 0,
+        "end": 14.466,
+        "text": "Para vencer al ruido aleatorio necesitamos paciencia: en lugar de quedarnos con una sola foto, disparamos decenas de lights iguales —aquí sesenta y cuatro tomas, más de media hora de luz— y los alineamos para promediarlos."
+      },
+      {
+        "start": 14.895,
+        "end": 28.015,
+        "text": "Como el objeto que fotografiamos está siempre en el mismo lugar y el ruido cambia en cada disparo, al apilar las tomas el ruido se va desvaneciendo y emergen con suavidad los detalles más tenues."
+      },
+      {
+        "start": 28.247,
+        "end": 44.675,
+        "text": "Al comparar una sola toma con el apilado completo la diferencia es enorme, pero fíjate bien: el resplandor térmico, los píxeles calientes, el viñeteo y las motas de polvo siguen ahí, porque se repiten en todas las fotos."
+      }
+    ],
+    "triggers": {
+      "apilar las tomas": 21.548,
+      "comparar una sola toma": 28.433
+    }
+  },
+  "darks": {
+    "file": "autoguia-06-darks.mp3",
+    "duration": 33.251,
+    "cues": [
+      {
+        "start": 0,
+        "end": 15.987,
+        "text": "Para eliminar los defectos producidos por el calor del sensor, ponemos la tapa opaca al telescopio para que no entre ni un solo fotón del cielo, y disparamos varias tomas con exactamente la misma duración, la misma ganancia y la misma temperatura que nuestros lights."
+      },
+      {
+        "start": 16.172,
+        "end": 19.597,
+        "text": "A esas fotos en completa oscuridad las llamamos darks."
+      },
+      {
+        "start": 19.853,
+        "end": 27.225,
+        "text": "Al promediarlas obtenemos un master dark: un mapa puro del resplandor térmico lateral y de todos los píxeles calientes."
+      },
+      {
+        "start": 27.48,
+        "end": 33.25,
+        "text": "Cuando restamos el master dark a nuestros lights, toda esa huella térmica desaparece limpiamente."
+      }
+    ],
+    "triggers": {
+      "disparamos varias tomas": 8.696,
+      "obtenemos un master dark": 20.7,
+      "restamos el master dark": 27.805
+    }
+  },
+  "flats": {
+    "file": "autoguia-07-flats.mp3",
+    "duration": 39.149,
+    "cues": [
+      {
+        "start": 0,
+        "end": 4.981,
+        "text": "Ahora corregimos la óptica: las esquinas oscuras del viñeteo y las sombras de polvo."
+      },
+      {
+        "start": 5.317,
+        "end": 13.235,
+        "text": "Sin tocar el enfoque ni girar la cámara, colocamos un panel de luz blanca uniforme frente al telescopio y hacemos varias fotos cortas."
+      },
+      {
+        "start": 13.491,
+        "end": 22.395,
+        "text": "Eso son los flats: al iluminar todo por igual, delatan al instante dónde oscurecen las esquinas y dónde cae cada sombra de polvo."
+      },
+      {
+        "start": 22.732,
+        "end": 30.627,
+        "text": "Antes de aplicarlos les restamos el bias: unas tomas rapidísimas con la tapa puesta que miden el suelo electrónico base de la cámara."
+      },
+      {
+        "start": 30.882,
+        "end": 39.148,
+        "text": "Por fin, dividimos nuestros lights por el flat normalizado: la luz queda uniforme de esquina a esquina y las motas de polvo desaparecen."
+      }
+    ],
+    "triggers": {
+      "hacemos varias fotos cortas": 11.61,
+      "Eso son los flats": 13.491,
+      "unas tomas rapidísimas": 25.577,
+      "dividimos nuestros lights": 31.625
+    }
+  },
+  "color": {
+    "file": "autoguia-08-color.mp3",
+    "duration": 33.019,
+    "cues": [
+      {
+        "start": 0,
+        "end": 11.157,
+        "text": "Mucha gente piensa que los colores del espacio se inventan o se pintan después con Photoshop, pero no es así: el color existe en la luz real que llega de las estrellas y nebulosas."
+      },
+      {
+        "start": 11.494,
+        "end": 23.208,
+        "text": "Para captarlo, tanto las cámaras réflex normales como muchas cámaras astronómicas llevan diminutos filtros sobre su sensor que separan la luz en tres colores básicos: rojo, verde y azul."
+      },
+      {
+        "start": 23.498,
+        "end": 27.933,
+        "text": "Al separar esas tres capas vemos cuánta luz captó cada color por separado;"
+      },
+      {
+        "start": 28.27,
+        "end": 33.018,
+        "text": "y cuando las volvemos a juntar, aparecen los colores reales que siempre estuvieron ahí."
+      }
+    ],
+    "triggers": {
+      "cámaras réflex normales": 12.934,
+      "separar esas tres capas": 23.673,
+      "las volvemos a juntar": 28.676
+    }
+  },
+  "revelado": {
+    "file": "autoguia-09-finalizacion.mp3",
+    "duration": 56.053,
+    "cues": [
+      {
+        "start": 0,
+        "end": 8.278,
+        "text": "Aunque ya tenemos datos limpios y en color, la imagen original sigue siendo muy oscura y apagada, con gran parte del detalle escondido en las sombras."
+      },
+      {
+        "start": 8.812,
+        "end": 19.551,
+        "text": "Llegamos a la fase de finalización: recuerda a la edición fotográfica tradicional, pero es mucho más compleja y suele llevar horas en programas especializados como PixInsight."
+      },
+      {
+        "start": 19.807,
+        "end": 35.411,
+        "text": "Aquí lo hemos simplificado en tres controles para verlo en acción, aunque un flujo real incluye decenas de pasos más, como extraer gradientes del cielo, calibrar el color estrella por estrella o separar las estrellas de la galaxia para tratarlas aparte."
+      },
+      {
+        "start": 35.945,
+        "end": 38.685,
+        "text": "Primero levantamos la luz oculta en el histograma;"
+      },
+      {
+        "start": 39.079,
+        "end": 44.757,
+        "text": "después limpiamos el ruido y devolvemos a las estrellas sus tonos blancos naturales;"
+      },
+      {
+        "start": 44.977,
+        "end": 47.752,
+        "text": "y por último realzamos el contraste y el polvo."
+      },
+      {
+        "start": 47.938,
+        "end": 56.053,
+        "text": "Compara ahora el resultado con la vista por el ocular: así es como millones de fotones casi invisibles se convierten en una astrofotografía."
+      }
+    ],
+    "triggers": {
+      "levantamos la luz oculta": 36.409,
+      "limpiamos el ruido": 40.031,
+      "realzamos el contraste": 45.755,
+      "con la vista por el ocular": 49.354
+    }
+  }
+}

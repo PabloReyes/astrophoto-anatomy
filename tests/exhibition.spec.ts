@@ -9,8 +9,8 @@ test('operate the camera, inspect four frame types and compare their corrections
   page.on('requestfailed', r => errors.push(r.url()))
   page.on('response', r => { if (r.status()>=400) errors.push(r.url()) })
   page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1:4184/telescope/')) errors.push(r.url()) })
-  await page.goto('./')
-  await expect(page.getByRole('heading', { name: 'Nebulosa de Orión' })).toBeVisible()
+  await page.goto('./mesa.html')
+  await expect(page.getByRole('heading', { name: 'Galaxia de Andrómeda' })).toBeVisible()
   await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>('#left-image')?.width === 448)
   const plateHeight = (await page.locator('#screen').boundingBox())!.height
   const before = await raster(page,'#left-image')
@@ -74,7 +74,7 @@ test('reuse a measured mosaic through stacking, RGB inspection and display stret
 
 test('enlarge the plate, consult notes and switch optics with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion:'reduce' })
-  await page.goto('./')
+  await page.goto('./mesa.html')
   await page.getByRole('button',{name:'Ampliar el visor'}).click()
   await expect(page.getByRole('dialog',{name:'Visor ampliado'})).toBeVisible()
   await page.keyboard.press('Escape')

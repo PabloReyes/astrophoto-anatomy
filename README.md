@@ -2,19 +2,21 @@
 
 *The science of capturing the universe.*
 
-An interactive light table for a first encounter with astrophotography. The visitor stays with one observation of the Orion Nebula while operating a simulated camera, examining its calibration frames and reconstructing the color recorded by a Bayer sensor. The visitor interface is in Spanish.
+The exhibition opens at **El ocular**, a low-power view of the Andromeda Galaxy. Attach the camera, capture one 30-second exposure, and watch 64 lights stack one by one. Pause or scrub through the running average to follow a dust lane as the grain subsides. Continue through dark and flat correction, color reconstruction and display stretching. The visitor interface is in Spanish.
 
-![Interactive Orion light table](docs/previews/mesa.jpg)
+![Andromeda through the eyepiece](docs/previews/ocular.jpg)
+
+The light table at `mesa.html` lets visitors explore the same galaxy with a simulated camera, inspect calibration frames and sample individual color channels.
 
 ## Try the experiment
 
-- Release the shutter twice. The nebula holds its position while individual pixels fluctuate.
+- Release the shutter twice. The galaxy holds its position while individual pixels fluctuate.
 - Cover the telescope, illuminate its aperture evenly, or select the shortest exposure. Inspect the resulting dark, flat or bias frame, then compare its correction on the same field.
 - Average up to 120 aligned, 30-second lights. A movable divider compares one exposure with the calculated stack.
-- Sample a patch of Orion to read four neighboring RGGB sites. Isolate the red, green and blue intensities and combine them into a color image.
+- Sample a patch of Andromeda to read four neighboring RGGB sites. Isolate the red, green and blue intensities and combine them into a color image.
 - Stretch the display brightness while watching the histogram. The linear measurements stay available for comparison.
 
-The reference photograph is by Romain Guy. The detector model uses its published image as a visual template to synthesize a new observation. [Calibration preview](docs/previews/darks.jpg) · [RGB inspection](docs/previews/color.jpg) · [Mobile light table](docs/previews/mesa-movil.jpg)
+The reference photograph is by Adam Evans. The detector model uses its published image as a visual template to synthesize a new observation. [Calibration preview](docs/previews/darks.jpg) · [RGB inspection](docs/previews/color.jpg) · [Mobile light table](docs/previews/mesa-movil.jpg)
 
 ## Run locally
 
@@ -44,7 +46,8 @@ Run `npm run dev -- --port 4173` in one terminal and `npm run screenshots` in an
 
 | Location | Responsibility |
 | --- | --- |
-| `index.html` | Light table, viewer, navigation and notebook |
+| `index.html`, `src/ocular.html` | Main eyepiece experience and shared observing field |
+| `mesa.html` | Light table, viewer, navigation and notebook |
 | `src/style.css` | Editorial typography, instrument styling, responsive layout and motion |
 | `src/main.ts` | Interaction state, accessibility and Canvas presentation |
 | `src/science/` | Ray geometry, RGGB sampling, calibration, noise, demosaicing and display transfer |

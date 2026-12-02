@@ -23,6 +23,7 @@ const calibrationSamples = new Map<FrameType, Float32Array>()
 const stacks = new Map<number, Float32Array>()
 let cachedRgb: Float32Array | undefined, cachedCount = 0
 let probeX = .58, probeY = .49
+let eyeComparison = false
 let comparing = true
 let simulationFailed = false
 let worker: Worker | null = null
@@ -50,6 +51,8 @@ updateSplit(split)
 function setView(leftName: string | null, rightName: string, hint: string, showPhoto = false) {
   comparing = leftName !== null
   for (const id of ['left-layer','left-label','divider','wipe']) el(id).hidden = !comparing
+  el('eye-plate').hidden = !(step === 0 && eyeComparison)
+  left.hidden = step === 0 && eyeComparison
   el('left-label').textContent = leftName
   el('right-label').textContent = rightName
   el('view-hint').textContent = hint
@@ -129,8 +132,12 @@ function draw() {
   const mean = stacks.get(count)
   const cue = 'Desliza la línea para comparar.'
   if (step === 0) {
-    setView('Light simulado','Fotografía de referencia',cue,true)
-    paintMono(left,light,v => Math.max(0,(v-7)/WHITE))
+    if (eyeComparison) {
+      setView('Ocular · aproximación','Light simulado · 30 s',cue)
+    } else {
+      setView('Light simulado','Fotografía de referencia',cue,true)
+    }
+    paintMono(eyeComparison ? right : left,light,v => Math.max(0,(v-7)/WHITE))
   } else if (step === 1) {
     paintCalibration(camera)
   } else if (!mean) {
@@ -147,7 +154,7 @@ function draw() {
       cachedCount = count
     }
     if (step === 3) {
-      setView(null,channel === 'RGB' ? 'Reconstrucción RGB' : 'Intensidad · '+channel,'Toca la nebulosa para medir otro punto.')
+      setView(null,channel === 'RGB' ? 'Reconstrucción RGB' : 'Intensidad · '+channel,'Toca la galaxia para medir otro punto.')
       paintColor(right,cachedRgb,channel,12)
       updateProbe(camera,mean)
     } else {
@@ -172,7 +179,7 @@ screen.addEventListener('click', event => {
 })
 
 function controlsForStep() {
-  if (step === 0) return `<div class="exposure"><span class="micro">Exposición individual</span><strong>30 <em>s</em></strong></div>
+  if (step === 0) return `<div class="segments compare-mode" role="group" aria-label="Vistas que comparar"><button data-compare="eye" aria-pressed="${eyeComparison}">Ocular / light</button><button data-compare="photo" aria-pressed="${!eyeComparison}">Light / fotografía</button></div><div class="exposure"><span class="micro">Exposición individual</span><strong>30 <em>s</em></strong></div>
     <button class="minor action" data-action="shoot">${icon('camera')} Disparar otro light</button><p class="feedback" aria-live="polite" id="shot-note">${shot ? 'Toma '+(shot+1)+'. El grano cambia de lugar.' : 'Observa el grano entre las estrellas.'}</p>`
   if (step === 1) return `<div class="segments frame-options" aria-label="Tipo de toma">${Object.entries(frames).map(([key,f])=>`<button data-frame="${key}" aria-pressed="${frame === key}"><small>${f.name}</small>${f.action}</button>`).join('')}</div>
     <p class="detail">${effect ? frames[frame].effect : frames[frame].note}</p><button class="minor action" data-action="effect" aria-pressed="${effect}">${icon('layers')} ${effect ? 'Ver la toma' : 'Ver su efecto'}</button>`
@@ -205,7 +212,10 @@ function renderControls(restoreSelector?: string) {
 controls.addEventListener('click', event => {
   const button = (event.target as Element).closest<HTMLButtonElement>('button')
   if (!button) return
-  if (button.dataset.frame) {
+  if (button.dataset.compare) {
+    eyeComparison = button.dataset.compare === 'eye'
+    renderControls(`[data-compare="${button.dataset.compare}"]`)
+  } else if (button.dataset.frame) {
     frame = button.dataset.frame as FrameType; effect = false
     renderControls(`[data-frame="${frame}"]`)
   } else if (button.dataset.channel) {
@@ -218,7 +228,7 @@ controls.addEventListener('click', event => {
     resetLight(camera)
     el('shot-note').textContent = 'Toma '+(shot+1)+'. El grano cambia de lugar.'
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-      left.animate([{ opacity: .15 },{ opacity: 1 }],{ duration: 230 })
+      (eyeComparison ? right : left).animate([{ opacity: .15 },{ opacity: 1 }],{ duration: 230 })
     draw()
   } else if (button.dataset.action === 'sample') {
     probeX = probeX > .6 ? .34 : probeX+.14
@@ -260,7 +270,8 @@ showStep()
 
 async function loadObservation() {
   await reference.decode()
-  const width = 448, height = 336
+  const width = 448
+  const height = 2*Math.round(width*reference.naturalHeight/reference.naturalWidth/2)
   const scratch = document.createElement('canvas')
   scratch.width = left.width = right.width = width
   scratch.height = left.height = right.height = height
