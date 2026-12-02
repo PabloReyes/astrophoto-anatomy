@@ -39,33 +39,33 @@
   },
   "ocular": {
     "file": "autoguia-02-ocular.mp3",
-    "duration": 31.208,
+    "duration": 33.669,
     "cues": [
       {
         "start": 0,
-        "end": 5.399,
+        "end": 5.213,
         "text": "Cuando acercas el ojo al ocular, la vista es mucho más sutil de lo que solemos imaginar."
       },
       {
-        "start": 5.759,
-        "end": 12.016,
-        "text": "Nuestra retina solo acumula luz durante unas seis centésimas de segundo antes de reiniciarse;"
+        "start": 5.747,
+        "end": 14.64,
+        "text": "Nuestra retina solo acumula luz durante unas seis centésimas de segundo antes de reiniciarse, y apenas percibe el rojo tenue del hidrógeno;"
       },
       {
-        "start": 12.446,
-        "end": 20.41,
-        "text": "por eso, incluso una galaxia gigantesca como Andrómeda aparece apenas como un resplandor grisáceo y difuso."
+        "start": 14.93,
+        "end": 24.009,
+        "text": "por eso, incluso una nebulosa enorme como la Roseta aparece apenas como un cúmulo de estrellas envuelto en un velo grisáceo y difuso."
       },
       {
-        "start": 20.77,
-        "end": 31.207,
+        "start": 24.416,
+        "end": 33.669,
         "text": "Y si observamos desde una ciudad, o desde cualquier zona con contaminación lumínica, el brillo del cielo apaga casi por completo esa luz tan tenue."
       }
     ],
     "triggers": {
-      "seis centésimas": 8.533,
-      "desde una ciudad": 21.792,
-      "apaga casi por completo": 27.864
+      "seis centésimas": 8.394,
+      "desde una ciudad": 25.344,
+      "apaga casi por completo": 30.755
     }
   },
   "seguimiento": {

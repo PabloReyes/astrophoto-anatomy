@@ -37,7 +37,7 @@ const LANG_CONFIG = {
         num: '02',
         id: 'ocular',
         file: 'autoguia-02-ocular.mp3',
-        text: 'Cuando acercas el ojo al ocular, la vista es mucho más sutil de lo que solemos imaginar. Nuestra retina solo acumula luz durante unas seis centésimas de segundo antes de reiniciarse; por eso, incluso una galaxia gigantesca como Andrómeda aparece apenas como un resplandor grisáceo y difuso. Y si observamos desde una ciudad, o desde cualquier zona con contaminación lumínica, el brillo del cielo apaga casi por completo esa luz tan tenue.',
+        text: 'Cuando acercas el ojo al ocular, la vista es mucho más sutil de lo que solemos imaginar. Nuestra retina solo acumula luz durante unas seis centésimas de segundo antes de reiniciarse, y apenas percibe el rojo tenue del hidrógeno; por eso, incluso una nebulosa enorme como la Roseta aparece apenas como un cúmulo de estrellas envuelto en un velo grisáceo y difuso. Y si observamos desde una ciudad, o desde cualquier zona con contaminación lumínica, el brillo del cielo apaga casi por completo esa luz tan tenue.',
         triggers: ['seis centésimas', 'desde una ciudad', 'apaga casi por completo'],
       },
       {
@@ -111,7 +111,7 @@ const LANG_CONFIG = {
         num: '02',
         id: 'ocular',
         file: 'en/autoguide-02-eyepiece.mp3',
-        text: 'When you bring your eye to the eyepiece, the view is far subtler than most people imagine. Our retina only collects light for about six hundredths of a second before resetting; that is why even a massive galaxy like Andromeda appears as little more than a faint, grayish glow. And if we observe from a city, or anywhere with light pollution, the bright sky washes out almost all of that delicate light.',
+        text: 'When you bring your eye to the eyepiece, the view is far subtler than most people imagine. Our retina only collects light for about six hundredths of a second before resetting, and barely detects the deep red glow of hydrogen; that is why even a vast nebula like the Rosette appears mostly as a star cluster wrapped in a faint, grayish veil. And if we observe from a city, or anywhere with light pollution, the bright sky washes out almost all of that delicate light.',
         triggers: ['six hundredths', 'from a city', 'washes out almost all'],
       },
       {

@@ -95,10 +95,10 @@ export function buildGuideChapters(lang: Lang): readonly GuideChapter[] {
         { at: at('optica', 'focal plane', 30.8), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
         { at: at('optica', 'eyepiece to observe', 33.0), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
       ]),
-      buildChapter(timings, 'en', 'ocular', 1, 23.7, [
-        { at: at('ocular', 'six hundredths', 7.6), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
-        { at: at('ocular', 'from a city', 17.6), type: 'slider', selector: '#bortle-slider', from: 2, to: 7, durationMs: 2800 },
-        { at: at('ocular', 'washes out almost all', 21.0) + 0.9, type: 'slider', selector: '#bortle-slider', from: 7, to: 2, durationMs: 1400 },
+      buildChapter(timings, 'en', 'ocular', 1, 29.8, [
+        { at: at('ocular', 'six hundredths', 7.43), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
+        { at: at('ocular', 'from a city', 22.65), type: 'slider', selector: '#bortle-slider', from: 2, to: 7, durationMs: 2800 },
+        { at: at('ocular', 'washes out almost all', 26.88) + 0.9, type: 'slider', selector: '#bortle-slider', from: 7, to: 2, durationMs: 1400 },
       ]),
       buildChapter(timings, 'en', 'seguimiento', 2, 38.4, [
         { at: at('seguimiento', 'standard tripod', 6.9, CLICK_LEAD), type: 'click', selector: '[data-track="tripod"]' },
@@ -156,10 +156,10 @@ export function buildGuideChapters(lang: Lang): readonly GuideChapter[] {
       { at: at('optica', 'plano focal', 30.6), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
       { at: at('optica', 'ocular para observar', 33.5), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
     ]),
-    buildChapter(timings, 'es', 'ocular', 1, 31.2, [
-      { at: at('ocular', 'seis centésimas', 8.5), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
-      { at: at('ocular', 'desde una ciudad', 21.8), type: 'slider', selector: '#bortle-slider', from: 2, to: 7, durationMs: 2800 },
-      { at: at('ocular', 'apaga casi por completo', 27.8) + 1.4, type: 'slider', selector: '#bortle-slider', from: 7, to: 2, durationMs: 1400 },
+    buildChapter(timings, 'es', 'ocular', 1, 33.7, [
+      { at: at('ocular', 'seis centésimas', 8.39), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
+      { at: at('ocular', 'desde una ciudad', 25.34), type: 'slider', selector: '#bortle-slider', from: 2, to: 7, durationMs: 2800 },
+      { at: at('ocular', 'apaga casi por completo', 30.76) + 1.4, type: 'slider', selector: '#bortle-slider', from: 7, to: 2, durationMs: 1400 },
     ]),
     buildChapter(timings, 'es', 'seguimiento', 2, 44.0, [
       { at: at('seguimiento', 'trípode tradicional', 8.5, CLICK_LEAD), type: 'click', selector: '[data-track="tripod"]' },
