@@ -209,7 +209,7 @@ export function buildGuideChapters(lang: Lang): readonly GuideChapter[] {
 
 export class AutoGuideController {
   private onGoToStage: (stageIndex: number) => void
-  private onStateChange: (running: boolean) => void
+  private onStateChange: (running: boolean, completed?: boolean) => void
   private onCalibrationBurst: (kind: CalibrationBurstKind) => void
   private onRevealOptics: () => void
   private onComplete: () => void
@@ -239,7 +239,7 @@ export class AutoGuideController {
 
   constructor(
     onGoToStage: (stageIndex: number) => void,
-    onStateChange: (running: boolean) => void,
+    onStateChange: (running: boolean, completed?: boolean) => void,
     onCalibrationBurst: (kind: CalibrationBurstKind) => void,
     onRevealOptics: () => void,
     onComplete: () => void,
@@ -270,7 +270,7 @@ export class AutoGuideController {
       if (this.chapterIdx + 1 < this.chapters.length) {
         this.startChapter(this.chapterIdx + 1)
       } else {
-        this.stop()
+        this.stop(true)
         this.onComplete()
       }
     })
@@ -313,13 +313,16 @@ export class AutoGuideController {
     this.startChapter(idx)
   }
 
-  stop() {
+  stop(completed = false) {
+    const wasActive = this.active
     this.active = false
     this.paused = false
     this.cleanupChapter()
     this.dock.hidden = true
     this.pointerEl.classList.remove('visible')
-    this.onStateChange(false)
+    if (wasActive) {
+      this.onStateChange(false, completed)
+    }
   }
 
   togglePause() {
@@ -434,7 +437,7 @@ export class AutoGuideController {
     if (this.chapterIdx + 1 < this.chapters.length) {
       this.startChapter(this.chapterIdx + 1)
     } else {
-      this.stop()
+      this.stop(true)
       this.onComplete()
     }
   }

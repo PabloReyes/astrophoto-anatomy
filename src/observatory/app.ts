@@ -27,6 +27,20 @@ import type { PipelineInitMessage, PipelineReadyMessage } from './pipeline-worke
 import type { Telescope } from '../science/optics.ts'
 import { detectInitialLang, MESSAGES, persistLang, type Lang } from './i18n.ts'
 import { getTarget, type TargetSpec } from './targets.ts'
+import {
+  initAnalytics,
+  trackAutoguideComplete,
+  trackAutoguideStart,
+  trackAutoguideStop,
+  trackFinaleView,
+  trackLanguageChange,
+  trackObservatoryEnter,
+  trackStageView,
+  type EntryTrigger,
+  type FinaleSource,
+  type LangSwitchLocation,
+  type StageViewMode,
+} from './analytics.ts'
 
 interface StageMeta {
   id: StageId
@@ -283,6 +297,7 @@ class ObservatoryApp {
   private loading = true
   private heroVisible = true
   private finaleVisible = false
+  private lastTrackedStageKey: string | null = null
 
   private state: StageState = {
     stage: 'optica',
@@ -332,7 +347,7 @@ class ObservatoryApp {
 
     this.autoGuide = new AutoGuideController(
       (idx) => this.setStage(idx, true),
-      (running) => {
+      (running, completed = false) => {
         const m = MESSAGES[this.lang].header
         const btn = el('btn-autoguide')
         btn.setAttribute('aria-pressed', String(running))
@@ -341,6 +356,10 @@ class ObservatoryApp {
         if (!running) {
           this.stageRenderer.clearCalibrationBurst()
           this.syncOpticsViewButtons()
+          if (!completed) {
+            const meta = this.stages[this.stageIndex]
+            if (meta) trackAutoguideStop(meta.id, this.stageIndex + 1, this.lang)
+          }
         }
       },
       (kind) => this.stageRenderer.triggerCalibrationBurst(kind),
@@ -348,7 +367,10 @@ class ObservatoryApp {
         this.opticsBench.revealTelescope()
         this.syncOpticsViewButtons()
       },
-      () => this.openFinale(),
+      () => {
+        trackAutoguideComplete(this.lang)
+        this.openFinale('autoguide')
+      },
       this.lang,
     )
 
@@ -361,8 +383,9 @@ class ObservatoryApp {
     this.bindViewportInteractions()
     this.syncStaticLocale()
     this.syncTargetChrome()
+    initAnalytics()
     this.maybeShowMobileDesktopHint()
-    this.setStage(this.readInitialStage(), false)
+    this.setStage(this.readInitialStage(), false, this.heroVisible ? undefined : 'deeplink')
     this.loadObservation()
     this.startLoop()
   }
@@ -375,11 +398,26 @@ class ObservatoryApp {
     return MESSAGES[this.lang]
   }
 
+  private emitStageView(mode: StageViewMode) {
+    const meta = this.stages[this.stageIndex]
+    if (!meta) return
+    const key = `${meta.id}:${mode}`
+    if (key === this.lastTrackedStageKey) return
+    this.lastTrackedStageKey = key
+    trackStageView(meta.id, this.stageIndex + 1, mode, this.lang)
+  }
+
   private bindLangSwitchers() {
     document.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const next = btn.dataset.lang as Lang | undefined
         if (!next || (next !== 'es' && next !== 'en') || next === this.lang) return
+        const location: LangSwitchLocation = btn.closest('#hero-intro')
+          ? 'hero'
+          : btn.closest('#tour-finale')
+            ? 'finale'
+            : 'observatory'
+        trackLanguageChange(this.lang, next, location)
         this.setLang(next)
       })
     })
@@ -620,9 +658,13 @@ class ObservatoryApp {
       return
     }
 
-    const enterObservatory = (startGuided = false) => {
+    const enterObservatory = (startGuided = false, trigger: EntryTrigger = 'cta_explore') => {
       if (!this.heroVisible) return
       this.heroVisible = false
+      trackObservatoryEnter(startGuided ? 'guided' : 'explore', trigger, this.lang)
+      if (!startGuided) {
+        this.emitStageView('manual')
+      }
       this.clearManualOpticsReveal()
       this.opticsBench.setIntroHold(true)
       hero.classList.add('leaving')
@@ -630,6 +672,7 @@ class ObservatoryApp {
         hero.hidden = true
         hero.classList.remove('leaving')
         if (startGuided) {
+          trackAutoguideStart('hero', this.stages[0].id, this.lang)
           this.autoGuide.start(0)
         } else if (this.stages[this.stageIndex]?.id === 'optica') {
           this.scheduleManualOpticsReveal(2600)
@@ -637,14 +680,14 @@ class ObservatoryApp {
       }, 560)
     }
 
-    document.getElementById('hero-start-guided')?.addEventListener('click', () => enterObservatory(true))
-    document.getElementById('hero-enter')?.addEventListener('click', () => enterObservatory(false))
-    document.getElementById('hero-scroll-cue')?.addEventListener('click', () => enterObservatory(false))
+    document.getElementById('hero-start-guided')?.addEventListener('click', () => enterObservatory(true, 'cta_guided'))
+    document.getElementById('hero-enter')?.addEventListener('click', () => enterObservatory(false, 'cta_explore'))
+    document.getElementById('hero-scroll-cue')?.addEventListener('click', () => enterObservatory(false, 'scroll_cue'))
 
     hero.addEventListener(
       'wheel',
       (e) => {
-        if (e.deltaY > 18) enterObservatory(false)
+        if (e.deltaY > 18) enterObservatory(false, 'wheel')
       },
       { passive: true },
     )
@@ -660,7 +703,7 @@ class ObservatoryApp {
       'touchmove',
       (e) => {
         const y = e.touches[0]?.clientY ?? touchStartY
-        if (touchStartY - y > 36) enterObservatory(false)
+        if (touchStartY - y > 36) enterObservatory(false, 'swipe')
       },
       { passive: true },
     )
@@ -668,7 +711,7 @@ class ObservatoryApp {
       if (!this.heroVisible) return
       if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
-        enterObservatory(false)
+        enterObservatory(false, 'keyboard')
       }
     })
   }
@@ -682,10 +725,11 @@ class ObservatoryApp {
     })
   }
 
-  private openFinale() {
+  private openFinale(source: FinaleSource = 'manual') {
     const finale = document.getElementById('tour-finale')
     if (!finale || this.finaleVisible) return
     this.finaleVisible = true
+    trackFinaleView(source, this.lang)
     finale.hidden = false
     finale.classList.remove('leaving')
     void finale.offsetWidth
@@ -705,6 +749,7 @@ class ObservatoryApp {
       finale.hidden = true
       finale.classList.remove('leaving')
       if (replayGuided) {
+        trackAutoguideStart('finale_replay', this.stages[0].id, this.lang)
         this.autoGuide.start(0)
       }
     }, 440)
@@ -783,15 +828,19 @@ class ObservatoryApp {
     el('btn-next').addEventListener('click', () => {
       if (this.stageIndex === this.stages.length - 1) {
         if (this.autoGuide.isActive()) this.autoGuide.stop()
-        this.openFinale()
+        this.openFinale('manual')
       } else {
         this.navigateStage(this.stageIndex + 1)
       }
     })
 
     el('btn-autoguide').addEventListener('click', () => {
-      if (this.autoGuide.isActive()) this.autoGuide.stop()
-      else this.autoGuide.start(0)
+      if (this.autoGuide.isActive()) {
+        this.autoGuide.stop()
+      } else {
+        trackAutoguideStart('header', this.stages[0].id, this.lang)
+        this.autoGuide.start(0)
+      }
     })
 
     window.addEventListener('keydown', (e) => {
@@ -907,7 +956,7 @@ class ObservatoryApp {
     worker.postMessage(msg, [pixels.buffer])
   }
 
-  private setStage(index: number, animate = true) {
+  private setStage(index: number, animate = true, trackMode?: StageViewMode) {
     this.stageIndex = index
     const meta = this.stages[index]
     this.state.stage = meta.id
@@ -924,6 +973,9 @@ class ObservatoryApp {
     el('stage-canvas').hidden = isOptics || isTracking
 
     const guided = this.autoGuide.isActive()
+    if (!this.heroVisible) {
+      this.emitStageView(trackMode ?? (guided ? 'guided' : 'manual'))
+    }
 
     if (guided) {
       if (meta.id === 'optica') {
