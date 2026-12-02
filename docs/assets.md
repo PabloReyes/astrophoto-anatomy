@@ -1,29 +1,21 @@
-# Photographs and reuse
+# Photograph, audio, fonts, and reuse
 
-These photographic plates are bundled with the exhibition. The links below identify the source material and its license.
+All assets below are bundled directly with the observatory so the site runs completely offline without external requests.
 
-## Earlier Orion prototype
+## NGC 2237 — The Rosette Nebula
 
-The preceding light table used Romain Guy’s photograph of the Orion Nebula, released under CC0 1.0. The bundled WebP is a resized version of the published image. Its screen RGB values provided the template for that earlier simulated observation. [Original and license](https://commons.wikimedia.org/wiki/File:Orion_Nebula_(M42)_(50670934262).jpg)
+- **Author:** Pablo Reyes ([pabloreyes.es](https://pabloreyes.es)), captured in December 2022.
+- **License:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+- **Bundled file:** `public/images/roseta.webp` (1800 × 1183) — cropped, web-optimized WebP derivative centered on the nebula and matched to the observatory viewport aspect ratio.
 
-## M31, the Andromeda Galaxy (now with h-alpha)
+This processed astrophotograph's display RGB values serve as the spatial brightness template for the client-side virtual CMOS detector simulation.
 
-Adam Evans photographed the disk and dust lanes of M31. The published color image includes hydrogen-alpha observations. Wikimedia Commons records its original Creative Commons release and the contemporaneous Flickr license review. [Photograph and license record](https://commons.wikimedia.org/wiki/File%3AAndromeda_Galaxy_%28with_h-alpha%29.jpg) · [Creative Commons Attribution 2.0 Generic](https://creativecommons.org/licenses/by/2.0/)
+## Narration audio (`public/audio/`)
 
-`public/images/andromeda.webp` (1800 × 1183) and `public/images/andromeda-small.webp` (900 × 591) are resized WebP versions of the same 3000 × 1971 JPEG. The original framing is preserved in the files. The exhibit can crop the photograph to fit the screen and overlay its annotations. This is a processed photograph. Its pixel values represent published display brightness.
+The 9 English narration clips (`public/audio/en/autoguide-01-optics.mp3` through `09-finishing.mp3`), 9 Spanish narration clips (`public/audio/autoguia-01-optica.mp3` through `09-finalizacion.mp3`), and their character-level alignment timestamps (`src/observatory/autoguide-timings-en.json` and `src/observatory/autoguide-timings.json`) were generated from the project's original scripts using ElevenLabs (`eleven_multilingual_v2`) via `scripts/generate-autoguide-audio.mjs`.
 
-## Milky Way shines over snowy La Silla
+## Fonts and original artwork
 
-**ESO/José Francisco Salgado ([josefrancisco.org](https://josefrancisco.org/))**
-
-The MPG/ESO 2.2-metre telescope occupies the left foreground. The ESO 3.6-metre telescope stands on the ridge to the right. The stars and Milky Way in this scene belong to the sky over La Silla in Chile. [Original photograph, ESO potw1319a](https://www.eso.org/public/images/potw1319a/) · [ESO image use](https://www.eso.org/public/outreach/copyright/) · [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
-
-`public/images/la-silla.webp` (1280 × 774) is a WebP conversion of ESO’s screen-size JPEG. The exhibit can crop the photograph for different screen sizes. When reproducing the photograph, display its full credit beside it with the photographer’s site linked.
-
-The project’s software license covers its original code. These third-party photographs and their use in screenshots retain the licenses listed above.
-
-## Fonts and illustrations
-
-Instrument Serif and DM Sans are distributed with their copyright notices under the SIL Open Font License 1.1. Fontsource supplies the local Latin webfont subsets at build time. [Instrument Serif license](../public/licenses/instrument-serif.txt) · [DM Sans license](../public/licenses/dm-sans.txt)
-
-The exhibition mark, optical drawings and procedural galaxy are original project artwork. The earlier monochrome galaxy study uses a generated analytic scene. The current light table and the design studies use the Andromeda photograph described above. The eyepiece plate combines an illustrative, elongated brightness profile with a selection of bright stars from the same field. The camera plates are seeded simulations; their sequence uses one set of 64 exposures.
+- **Instrument Serif** and **DM Sans** are bundled locally at build time via Fontsource under the SIL Open Font License 1.1: [Instrument Serif license](../public/licenses/instrument-serif.txt) · [DM Sans license](../public/licenses/dm-sans.txt).
+- The observatory emblem (`public/mark.svg`), all Canvas 2D simulations, and all inline SVG technical schematics are original project artwork licensed under the [MIT License](../LICENSE).
+- Repository preview images (`docs/previews/*`) and the Open Graph cover (`public/og-cover.jpg`) are rendered directly from the live application and include the Rosette Nebula photograph above.

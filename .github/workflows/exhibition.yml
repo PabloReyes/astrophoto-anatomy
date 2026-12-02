@@ -1,4 +1,4 @@
-name: Validate and deploy exhibition
+name: Validate and deploy observatory
 
 on:
   push:

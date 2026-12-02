@@ -3,10 +3,13 @@
  * Equatorial Mount, Earth Rotation, Field Rotation, Periodic Error & Autoguiding.
  *
  * Renders an authentic monochrome pre-capture starfield (without spoiling the final
- * stretched color galaxy!), plus a live Guide Star lock-on overlay box displaying
+ * stretched color nebula!), plus a live Guide Star lock-on overlay box displaying
  * real sensor pixel coordinates (e.g., X: 199 px, Y: 227 px) and animated
  * motor-correction pulse alerts whenever micro-drift is detected.
  */
+
+import { MESSAGES, type Lang } from './i18n.ts'
+import type { TargetKind } from './targets.ts'
 
 export type TrackingMode = 'tripod' | 'altaz' | 'eq-motor' | 'eq-guided'
 
@@ -14,6 +17,8 @@ export interface TrackingState {
   mode: TrackingMode
   exposureSec: number // 15..180
   targetName: string
+  targetKind: TargetKind
+  lang: Lang
 }
 
 interface GuideSample {
@@ -43,7 +48,9 @@ export class TrackingStageRenderer {
   private state: TrackingState = {
     mode: 'tripod',
     exposureSec: 90,
-    targetName: 'M 31',
+    targetName: 'NGC 2237',
+    targetKind: 'nebula',
+    lang: 'es',
   }
 
   private simStartMs = performance.now()
@@ -64,8 +71,9 @@ export class TrackingStageRenderer {
     this.seedGuideHistory()
   }
 
-  setImage(_img: HTMLImageElement, targetName: string) {
+  setImage(_img: HTMLImageElement, targetName: string, targetKind: TargetKind = 'nebula') {
     this.state.targetName = targetName
+    this.state.targetKind = targetKind
   }
 
   setState(partial: Partial<TrackingState>) {
@@ -88,38 +96,40 @@ export class TrackingStageRenderer {
   }
 
   getMetrics() {
-    const { mode, exposureSec } = this.state
+    const { mode, exposureSec, lang } = this.state
+    const copy = MESSAGES[lang].trackingCanvas.metrics
+    const locale = lang === 'en' ? 'en-US' : 'es-ES'
     const earthDriftArcsec = Math.round(exposureSec * 15.04)
     if (mode === 'tripod') {
       return {
-        driftText: `${earthDriftArcsec.toLocaleString('es-ES')}″`,
+        driftText: `${earthDriftArcsec.toLocaleString(locale)}″`,
         rmsText: `${Math.round(earthDriftArcsec * 0.4)}″`,
-        starsText: 'Trazos largos',
+        starsText: copy.tripodStars,
         statusColor: '#ff7659',
       }
     }
     if (mode === 'altaz') {
       const rotDeg = (exposureSec * 0.015).toFixed(1)
       return {
-        driftText: `Giro ${rotDeg}°`,
-        rmsText: `${(exposureSec * 0.09).toFixed(1)}″ borde`,
-        starsText: 'Rotadas en bordes',
+        driftText: copy.altazDrift(rotDeg),
+        rmsText: copy.altazRms((exposureSec * 0.09).toFixed(1)),
+        starsText: copy.altazStars,
         statusColor: '#f0c078',
       }
     }
     if (mode === 'eq-motor') {
       const peRms = (1.6 + (exposureSec / 180) * 3.4).toFixed(1)
       return {
-        driftText: '0″ (cancelada)',
-        rmsText: `±${peRms}″ error mec.`,
-        starsText: exposureSec >= 45 ? 'Ovaladas' : 'Casi redondas',
+        driftText: copy.eqDriftCancelled,
+        rmsText: copy.eqRms(peRms),
+        starsText: exposureSec >= 45 ? copy.eqStarsOval : copy.eqStarsNearlyRound,
         statusColor: '#f0c078',
       }
     }
     return {
-      driftText: '0″ (cancelada)',
-      rmsText: '0,48″ RMS',
-      starsText: 'Puntuales ✓',
+      driftText: copy.eqDriftCancelled,
+      rmsText: copy.guidedRms,
+      starsText: copy.guidedStars,
       statusColor: '#3be898',
     }
   }
@@ -180,12 +190,13 @@ export class TrackingStageRenderer {
       if (emitPulse && (needRa || needDec) && now - this.pulseFlashMs > 780) {
         this.pulseFlashMs = now
         const ms = Math.round((needRa ? Math.abs(ra) : Math.abs(dec)) * 120)
+        const tc = MESSAGES[this.state.lang].trackingCanvas
         if (needRa) {
-          this.lastPulseText = `⚡ PULSO AR ${pulseRa > 0 ? '+' : '−'}${ms} ms`
+          this.lastPulseText = tc.pulseRa(pulseRa > 0 ? '+' : '−', ms)
           this.lastPulseDirX = Math.sign(pulseRa)
           this.lastPulseDirY = 0
         } else {
-          this.lastPulseText = `⚡ PULSO DEC ${pulseDec > 0 ? '+' : '−'}${ms} ms`
+          this.lastPulseText = tc.pulseDec(pulseDec > 0 ? '+' : '−', ms)
           this.lastPulseDirX = 0
           this.lastPulseDirY = Math.sign(pulseDec)
         }
@@ -249,13 +260,12 @@ export class TrackingStageRenderer {
     const dx = (w - dw) / 2
     const dy = (h - dh) / 2
 
+    const mt = MESSAGES[this.state.lang].trackingCanvas.modeTags
     const modeTag: Record<TrackingMode, string> = {
-      tripod: this.holdClear
-        ? 'CAMPO ESTELAR EN VIVO · OBTURADOR LISTO (0 s)'
-        : `TRÍPODE TRADICIONAL · EXPOSICIÓN ${Math.round(activeSec)} s · SIN SEGUIMIENTO`,
-      altaz: `MONTURA ALTAZIMUTAL · EXPOSICIÓN ${Math.round(activeSec)} s · ROTACIÓN DE CAMPO`,
-      'eq-motor': `MONTURA ECUATORIAL (SOLO MOTOR AR) · ${Math.round(activeSec)} s · ERROR PERIÓDICO`,
-      'eq-guided': `ECUATORIAL + AUTOGUIADO (2.º TUBO Y CÁMARA) · ${Math.round(activeSec)} s · BLOQUEO ACTIVO`,
+      tripod: this.holdClear ? mt.tripodReady : mt.tripodActive(Math.round(activeSec)),
+      altaz: mt.altazActive(Math.round(activeSec)),
+      'eq-motor': mt.eqMotorActive(Math.round(activeSec)),
+      'eq-guided': mt.eqGuidedActive(Math.round(activeSec)),
     }
     this.drawFrameChrome(ctx, dx, dy, dw, dh, modeTag[this.state.mode])
 
@@ -264,7 +274,7 @@ export class TrackingStageRenderer {
     ctx.rect(dx, dy, dw, dh)
     ctx.clip()
 
-    // Deep raw dark-sky sensor background (NO final revealed color Andromeda!)
+    // Deep raw dark-sky sensor background (NO final revealed color nebula!)
     const bgGrad = ctx.createRadialGradient(
       dx + dw * 0.5,
       dy + dh * 0.5,
@@ -294,9 +304,6 @@ export class TrackingStageRenderer {
       ctx.stroke()
     }
 
-    // Barely perceptible faint monochrome core smudge (authentic pre-stretch framing preview!)
-    this.drawFaintTargetHint(ctx, dx, dy, dw, dh, activeSec)
-
     // Draw the full realistic monochrome starfield reacting to mount tracking physics
     this.drawStarfield(ctx, dx, dy, dw, dh, activeSec)
 
@@ -315,34 +322,6 @@ export class TrackingStageRenderer {
     }
 
     this.drawStarShapeInset(ctx, dx, dy, dw, dh, activeSec)
-    ctx.restore()
-  }
-
-  /** Very faint monochrome smudge at center so the viewer knows the target is framed without spoiling the final photo */
-  private drawFaintTargetHint(
-    ctx: CanvasRenderingContext2D,
-    dx: number,
-    dy: number,
-    dw: number,
-    dh: number,
-    sec: number,
-  ) {
-    const cx = dx + dw * 0.52
-    const cy = dy + dh * 0.48
-    ctx.save()
-    ctx.translate(cx, cy)
-    ctx.rotate(-0.56)
-    // Slight smear if tripod drifting
-    const stretchX = this.state.mode === 'tripod' && sec > 0.1 ? 1 + (sec / 180) * 0.55 : 1
-    ctx.scale(stretchX, 0.36)
-    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, dw * 0.14)
-    g.addColorStop(0, 'rgba(215, 226, 236, 0.16)')
-    g.addColorStop(0.42, 'rgba(180, 198, 214, 0.06)')
-    g.addColorStop(1, 'rgba(0, 0, 0, 0)')
-    ctx.fillStyle = g
-    ctx.beginPath()
-    ctx.arc(0, 0, dw * 0.14, 0, Math.PI * 2)
-    ctx.fill()
     ctx.restore()
   }
 
@@ -531,14 +510,11 @@ export class TrackingStageRenderer {
     ctx.fill()
     ctx.stroke()
 
+    const gc = MESSAGES[this.state.lang].trackingCanvas.guideCard
     ctx.font = '700 9.5px ui-monospace, monospace'
     ctx.fillStyle = accent
     ctx.textAlign = 'left'
-    ctx.fillText(
-      guided ? 'ESTRELLA GUÍA · BLOQUEADA' : 'ESTRELLA REFERENCIA · DERIVA',
-      cardX + 10,
-      cardY + 15,
-    )
+    ctx.fillText(guided ? gc.locked : gc.drifting, cardX + 10, cardY + 15)
 
     ctx.font = '600 10.5px ui-monospace, monospace'
     ctx.fillStyle = '#eef6ff'
@@ -551,11 +527,11 @@ export class TrackingStageRenderer {
       ctx.fill()
       ctx.font = '700 9.5px ui-monospace, monospace'
       ctx.fillStyle = '#8ee4ff'
-      ctx.fillText(`${this.lastPulseText} · CORRIGIENDO`, cardX + 13, cardY + 52)
+      ctx.fillText(`${this.lastPulseText} ${gc.correctingSuffix}`, cardX + 13, cardY + 52)
     } else if (!guided) {
       ctx.font = '500 9px ui-monospace, monospace'
       ctx.fillStyle = '#f0c078'
-      ctx.fillText('Objetivo: 199,0 · 227,0 (sin ajuste)', cardX + 10, cardY + 42)
+      ctx.fillText(gc.unguidedTarget, cardX + 10, cardY + 42)
     }
 
     ctx.restore()
@@ -573,15 +549,16 @@ export class TrackingStageRenderer {
     const { mode } = this.state
     const badgeX = dx + 14
     const badgeY = dy + 14
+    const sv = MESSAGES[this.state.lang].trackingCanvas.skyVectors
     const title = this.holdClear
-      ? 'VISTA PREVIA DEL CAMPO ESTELAR · ANTES DE ABRIR EL OBTURADOR'
+      ? sv.ready
       : mode === 'tripod'
-        ? `ROTACIÓN TERRESTRE · 15″/s (${Math.round(sec * 15.04)}″ de arrastre)`
+        ? sv.tripod(Math.round(sec * 15.04))
         : mode === 'altaz'
-          ? 'ALTAZIMUTAL · SIGUE EL CENTRO, PERO EL CAMPO GIRA'
+          ? sv.altaz
           : mode === 'eq-motor'
-            ? 'EJE POLAR → POLARIS · SIN ROTACIÓN DE CAMPO (CON ERROR MECÁNICO)'
-            : 'EJE POLAR + 2.º TUBO GUÍA · CORRECCIÓN EN TIEMPO REAL ACTIVA'
+            ? sv.eqMotor
+            : sv.eqGuided
 
     const accent = this.holdClear
       ? '#64d2ff'
@@ -630,14 +607,11 @@ export class TrackingStageRenderer {
     ctx.fill()
     ctx.stroke()
 
+    const hud = MESSAGES[this.state.lang].trackingCanvas.hud
     ctx.font = '700 9.5px ui-monospace, monospace'
     ctx.fillStyle = guided ? '#7cf7c0' : '#f0c078'
     ctx.textAlign = 'left'
-    ctx.fillText(
-      guided ? 'CÁMARA GUÍA · AUTOGUIADO ACTIVO' : 'ERROR PERIÓDICO (SIN AUTOGUIADO)',
-      bx + 10,
-      by + 15,
-    )
+    ctx.fillText(guided ? hud.titleGuided : hud.titleUnguided, bx + 10, by + 15)
 
     const retSize = 54
     const rx = bx + 10
@@ -721,20 +695,20 @@ export class TrackingStageRenderer {
 
     ctx.font = '600 9px ui-monospace, monospace'
     ctx.fillStyle = '#64d2ff'
-    ctx.fillText('— AR', gx, by + boxH - 12)
+    ctx.fillText(hud.raLegend, gx, by + boxH - 12)
     ctx.fillStyle = '#ff7c6e'
-    ctx.fillText('— DEC', gx + 36, by + boxH - 12)
+    ctx.fillText(hud.decLegend, gx + 36, by + boxH - 12)
     if (guided) {
       const blink = Math.sin(now * 0.008) > 0
       ctx.fillStyle = blink ? '#7cf7c0' : '#4a9e7a'
-      ctx.fillText('● PULSOS OK', gx + 78, by + boxH - 12)
+      ctx.fillText(hud.pulsesOk, gx + 78, by + boxH - 12)
     } else {
       ctx.fillStyle = '#f0c078'
-      ctx.fillText('DERIVA ±4″', gx + 78, by + boxH - 12)
+      ctx.fillText(hud.drift4, gx + 78, by + boxH - 12)
     }
 
     ctx.fillStyle = '#9bb0c4'
-    ctx.fillText('ESTRELLA GUÍA', rx, by + boxH - 12)
+    ctx.fillText(hud.guideStar, rx, by + boxH - 12)
     ctx.restore()
   }
 
@@ -829,16 +803,17 @@ export class TrackingStageRenderer {
     ctx.arc(lx, ly, lr, 0, Math.PI * 2)
     ctx.stroke()
 
+    const si = MESSAGES[this.state.lang].trackingCanvas.starInset
     const label =
       sec <= 0.1
-        ? '0 s · LISTO'
+        ? si.ready
         : mode === 'tripod'
-          ? 'ESTRELLA MOVIDA'
+          ? si.tripod
           : mode === 'altaz'
-            ? 'ROTACIÓN BORDE'
+            ? si.altaz
             : mode === 'eq-motor'
-              ? 'ESTRELLA OVALADA'
-              : 'ESTRELLA REDONDA ✓'
+              ? si.eqMotor
+              : si.eqGuided
     ctx.font = '700 9px ui-monospace, monospace'
     const bw = ctx.measureText(label).width + 12
     ctx.fillStyle = 'rgba(6, 10, 17, 0.92)'

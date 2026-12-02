@@ -1,0 +1,314 @@
+{
+  "optica": {
+    "file": "en/autoguide-01-optics.mp3",
+    "duration": 39.753,
+    "cues": [
+      {
+        "start": 0,
+        "end": 0.673,
+        "text": "Welcome."
+      },
+      {
+        "start": 1.533,
+        "end": 8.29,
+        "text": "On this journey, we will discover how astrophotographs are created, from the very first photon to the final image."
+      },
+      {
+        "start": 8.754,
+        "end": 19.702,
+        "text": "It all starts with the telescope, which is not just for magnification: it is a light funnel designed to catch photons that have been traveling through space for thousands or millions of years."
+      },
+      {
+        "start": 20.236,
+        "end": 28.12,
+        "text": "There are different types of telescopes, such as lens telescopes, called refractors, and mirror telescopes, like Newtonians."
+      },
+      {
+        "start": 28.654,
+        "end": 39.753,
+        "text": "They all share the same goal: focusing those parallel rays onto the focal plane, right where we will place the eyepiece to observe first, and then our camera to photograph."
+      }
+    ],
+    "triggers": {
+      "It all starts with the telescope": 8.754,
+      "light funnel": 13.317,
+      "refractors": 24.254,
+      "Newtonians": 27.191,
+      "focal plane": 33.135,
+      "eyepiece to observe": 35.666
+    }
+  },
+  "ocular": {
+    "file": "en/autoguide-02-eyepiece.mp3",
+    "duration": 25.496,
+    "cues": [
+      {
+        "start": 0,
+        "end": 5.224,
+        "text": "When you bring your eye to the eyepiece, the view is far subtler than most people imagine."
+      },
+      {
+        "start": 5.631,
+        "end": 10.356,
+        "text": "Our retina only collects light for about six hundredths of a second before resetting;"
+      },
+      {
+        "start": 10.693,
+        "end": 16.927,
+        "text": "that is why even a massive galaxy like Andromeda appears as little more than a faint, grayish glow."
+      },
+      {
+        "start": 17.391,
+        "end": 25.495,
+        "text": "And if we observe from a city, or anywhere with light pollution, the bright sky washes out almost all of that delicate light."
+      }
+    ],
+    "triggers": {
+      "six hundredths": 7.732,
+      "from a city": 18.309,
+      "washes out almost all": 22.535
+    }
+  },
+  "seguimiento": {
+    "file": "en/autoguide-03-mount.mp3",
+    "duration": 40.774,
+    "cues": [
+      {
+        "start": 0,
+        "end": 5.492,
+        "text": "Before we start photographing, we face a major obstacle: the Earth never stops spinning."
+      },
+      {
+        "start": 5.828,
+        "end": 14.071,
+        "text": "If we leave the camera on a standard tripod, stationary on two axes, our planet’s rotation drags the stars into blurry streaks."
+      },
+      {
+        "start": 14.408,
+        "end": 23.023,
+        "text": "That is why we use a motorized equatorial mount, aligned with the North Star, rotating at the same rate as the Earth, only in the opposite direction."
+      },
+      {
+        "start": 23.545,
+        "end": 29.048,
+        "text": "Even so, during long exposures, tiny mechanical imperfections appear in the gears."
+      },
+      {
+        "start": 29.664,
+        "end": 37.047,
+        "text": "To correct them, we add a second scope with a guide camera that watches a star every second and nudges the motors instantly."
+      },
+      {
+        "start": 37.5,
+        "end": 40.774,
+        "text": "That is how we achieve perfectly round stars."
+      }
+    ],
+    "triggers": {
+      "standard tripod": 7.117,
+      "equatorial mount": 15.941,
+      "second scope with a guide camera": 31.254
+    }
+  },
+  "light": {
+    "file": "en/autoguide-04-light.mp3",
+    "duration": 38.081,
+    "cues": [
+      {
+        "start": 0,
+        "end": 12.074,
+        "text": "With the mount tracking the sky accurately, we attach the camera and leave the shutter open for a long exposure: thirty seconds here, though in astrophotography many exposures last several minutes."
+      },
+      {
+        "start": 12.713,
+        "end": 15.685,
+        "text": "Each photograph of the sky is called a light frame."
+      },
+      {
+        "start": 16.149,
+        "end": 26.505,
+        "text": "You can already make out the object, but the exposure carries several artifacts — like noise, sensor heat, dust, and dark corners — that we will soon fix."
+      },
+      {
+        "start": 27.237,
+        "end": 38.081,
+        "text": "Watch what happens when we capture several light frames in a row: random noise jumps around in every shot, while the equipment’s defects stay locked in the exact same spot."
+      }
+    ],
+    "triggers": {
+      "long exposure": 5.422,
+      "capture several light frames": 28.456
+    }
+  },
+  "apilado": {
+    "file": "en/autoguide-05-stacking.mp3",
+    "duration": 39.195,
+    "cues": [
+      {
+        "start": 0,
+        "end": 14.617,
+        "text": "To overcome random noise, we need patience: instead of settling for a single photo, we capture dozens of identical light frames — sixty-four exposures here, over half an hour of light — and align them to average them together."
+      },
+      {
+        "start": 15.151,
+        "end": 26.308,
+        "text": "Because our target stays in the exact same place while noise changes from shot to shot, as we stack the frames, the noise smoothly fades away and the faintest details begin to emerge."
+      },
+      {
+        "start": 26.947,
+        "end": 39.195,
+        "text": "When we compare a single exposure to the full stack, the difference is huge, yet look closely: the thermal glow, hot pixels, vignetting, and dust motes are still there, because they repeat in every single frame."
+      }
+    ],
+    "triggers": {
+      "stack the frames": 20.7,
+      "compare a single exposure": 27.26
+    }
+  },
+  "darks": {
+    "file": "en/autoguide-06-darks.mp3",
+    "duration": 32.369,
+    "cues": [
+      {
+        "start": 0,
+        "end": 13.886,
+        "text": "To eliminate the defects caused by sensor heat, we put the opaque cap on the telescope so not a single photon from the sky can get in, and we shoot several frames with the exact same duration, gain, and temperature as our lights."
+      },
+      {
+        "start": 14.524,
+        "end": 17.206,
+        "text": "These pitch-black exposures are called darks."
+      },
+      {
+        "start": 17.613,
+        "end": 25.902,
+        "text": "By averaging them, we create a master dark: a pure map of the thermal amp glow along the edge and every single hot pixel."
+      },
+      {
+        "start": 26.541,
+        "end": 32.369,
+        "text": "When we subtract the master dark from our lights, that entire thermal signature disappears cleanly."
+      }
+    ],
+    "triggers": {
+      "shoot several frames": 8.615,
+      "create a master dark": 18.959,
+      "subtract the master dark": 26.842
+    }
+  },
+  "flats": {
+    "file": "en/autoguide-07-flats.mp3",
+    "duration": 43.886,
+    "cues": [
+      {
+        "start": 0,
+        "end": 6.246,
+        "text": "Now we correct the optics: the darkened corners from vignetting and the shadows cast by dust."
+      },
+      {
+        "start": 6.653,
+        "end": 15.082,
+        "text": "Without touching the focus or rotating the camera, we place a uniform white light panel in front of the telescope and take several short exposures."
+      },
+      {
+        "start": 15.72,
+        "end": 24.811,
+        "text": "Those are the flats: by illuminating everything evenly, they instantly reveal where the corners darken and where every dust shadow falls."
+      },
+      {
+        "start": 25.449,
+        "end": 34.726,
+        "text": "Before applying them, we subtract the bias: ultra-fast exposures taken with the cap on that measure the camera’s electronic baseline."
+      },
+      {
+        "start": 35.458,
+        "end": 43.886,
+        "text": "Finally, we divide our lights by the normalized flat: illumination becomes even from corner to corner, and the dust motes vanish."
+      }
+    ],
+    "triggers": {
+      "take several short exposures": 13.073,
+      "Those are the flats": 15.72,
+      "ultra-fast exposures": 28.793,
+      "divide our lights": 36.119
+    }
+  },
+  "color": {
+    "file": "en/autoguide-08-color.mp3",
+    "duration": 34.691,
+    "cues": [
+      {
+        "start": 0,
+        "end": 11.192,
+        "text": "Many people think the colors of space are invented or painted on afterward in Photoshop, but that is not true: color already exists in the real light arriving from stars and nebulae."
+      },
+      {
+        "start": 11.726,
+        "end": 24.265,
+        "text": "To capture it, both everyday DSLR cameras and many astronomy cameras have tiny filters over their sensor that split light into three primary colors: red, green, and blue."
+      },
+      {
+        "start": 24.904,
+        "end": 29.385,
+        "text": "Separating those three layers shows how much light each color captured on its own;"
+      },
+      {
+        "start": 29.722,
+        "end": 34.691,
+        "text": "and when we combine them back together, the real colors that were always there appear."
+      }
+    ],
+    "triggers": {
+      "everyday DSLR cameras": 13.224,
+      "Separating those three layers": 24.904,
+      "combine them back together": 30.175
+    }
+  },
+  "revelado": {
+    "file": "en/autoguide-09-finishing.mp3",
+    "duration": 56.332,
+    "cues": [
+      {
+        "start": 0,
+        "end": 7.976,
+        "text": "Even though we now have clean, color data, the raw image is still very dark and muted, with most of its detail hidden in the shadows."
+      },
+      {
+        "start": 8.707,
+        "end": 18.982,
+        "text": "Now we enter the finishing stage: it resembles traditional photo editing, yet it is far more complex and often takes hours in specialized software like PixInsight."
+      },
+      {
+        "start": 19.446,
+        "end": 35.851,
+        "text": "Here we have simplified it into three controls to see it in action, though a real workflow involves dozens more steps, like extracting sky gradients, calibrating color star by star, or separating the stars from the object to process them independently."
+      },
+      {
+        "start": 36.583,
+        "end": 39.555,
+        "text": "First, we lift the hidden light in the histogram;"
+      },
+      {
+        "start": 39.891,
+        "end": 44.698,
+        "text": "next, we clean up the noise and restore the stars’ natural white tones;"
+      },
+      {
+        "start": 44.884,
+        "end": 48.703,
+        "text": "and finally, we boost contrast and subtle structure."
+      },
+      {
+        "start": 49.237,
+        "end": 56.331,
+        "text": "Now compare the result with the eyepiece view: that is how millions of nearly invisible photons become an astrophotograph."
+      }
+    ],
+    "triggers": {
+      "lift the hidden light": 37.639,
+      "clean up the noise": 40.797,
+      "boost contrast": 46.23,
+      "compare the result with the eyepiece view": 49.446
+    }
+  }
+}

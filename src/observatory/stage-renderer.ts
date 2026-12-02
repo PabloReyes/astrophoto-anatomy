@@ -1,4 +1,5 @@
 import { FLAT_LEVEL, stretch, type Channel } from '../science/darkroom.ts'
+import { MESSAGES, type Lang } from './i18n.ts'
 import { STACK_STOPS, type PipelineReadyMessage } from './pipeline-worker.ts'
 
 export type StageId =
@@ -257,6 +258,7 @@ export class StageRenderer {
   private canvas: HTMLCanvasElement
   private ctx: CanvasRenderingContext2D
   private data: PipelineReadyMessage | null = null
+  private lang: Lang = 'es'
 
   // Pre-rendered offscreen buffers
   private ocularCanvas: HTMLCanvasElement | null = null
@@ -312,6 +314,14 @@ export class StageRenderer {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
     this.ctx = canvas.getContext('2d')!
+  }
+
+  setLang(lang: Lang) {
+    this.lang = lang
+  }
+
+  private get sc() {
+    return MESSAGES[this.lang].stageCanvas
   }
 
   hasData() {
@@ -642,7 +652,7 @@ export class StageRenderer {
         cg *= cGain
         cb *= cGain
 
-        // Natural star color calibration: bright stars tend softly to clean white, galaxy retains subtle natural color
+        // Natural star color calibration: bright stars tend softly to clean white, nebula retains subtle natural color
         const starDesat = 1 - Math.min(0.72, Math.max(0, (skyFloor - 0.52) / 0.48) * 0.72)
         const natSat = (0.78 + 0.26 * cFrac) * starDesat
         const nl = 0.2126 * cr + 0.7152 * cg + 0.0722 * cb
@@ -778,7 +788,7 @@ export class StageRenderer {
     ctx.font = '500 12px ui-monospace, monospace'
     ctx.fillStyle = '#c8d4e0'
     ctx.textAlign = 'center'
-    ctx.fillText('SIMULANDO SENSOR CMOS · 64 EXPOSICIONES', cx, cy + 62)
+    ctx.fillText(this.sc.loadingSensor, cx, cy + 62)
     ctx.restore()
   }
 
@@ -835,7 +845,7 @@ export class StageRenderer {
       ctx.font = '600 10px ui-monospace, monospace'
       ctx.fillStyle = `rgba(220, 198, 152, ${(extAlpha * 1.2).toFixed(2)})`
       ctx.textAlign = 'center'
-      ctx.fillText('ACERCANDO EL OJO AL OCULAR…', cx, cy + radius * 1.46 + 16)
+      ctx.fillText(this.sc.ocularApproach, cx, cy + radius * 1.46 + 16)
     }
 
     // Brass engraved eyepiece bezel ticks
@@ -945,7 +955,7 @@ export class StageRenderer {
       dy,
       dw,
       dh,
-      `SENSOR CMOS · TOMA #${this.burstShotCount} · 30 s RAW`,
+      this.sc.singleLightFrame(this.burstShotCount),
     )
     ctx.drawImage(this.lightCanvas!, dx, dy, dw, dh)
 
@@ -1032,7 +1042,7 @@ export class StageRenderer {
 
       // Label the first 2 boxes so the viewer immediately grasps what the jumping squares mean
       if (i < 2) {
-        const tag = 'RUIDO NUEVO'
+        const tag = this.sc.newNoiseTag
         ctx.font = '700 8.5px ui-monospace, monospace'
         const tw = ctx.measureText(tag).width + 8
         ctx.fillStyle = 'rgba(5, 11, 18, 0.9)'
@@ -1047,7 +1057,7 @@ export class StageRenderer {
 
     // Floating status pill at top-left during multi-shot comparison
     if (alive.length > 0) {
-      const msg = `TOMA #${this.burstShotCount} · EL RUIDO SALTA DE LUGAR (DEFECTOS FIJOS INMÓVILES)`
+      const msg = this.sc.noiseJumpBanner(this.burstShotCount)
       ctx.globalAlpha = Math.min(1, alive[0] ? (2400 - (now - alive[0].bornMs)) / 400 : 1)
       ctx.font = '700 10px ui-monospace, monospace'
       const tw = ctx.measureText(msg).width + 20
@@ -1077,7 +1087,7 @@ export class StageRenderer {
     now: number,
   ) {
     const n = Math.max(1, Math.min(64, state.stackFrames))
-    this.drawSensorFrame(ctx, dx, dy, dw, dh, `INTEGRACIÓN · ${Math.round(n)} × 30 s`)
+    this.drawSensorFrame(ctx, dx, dy, dw, dh, this.sc.integrationTag(Math.round(n)))
 
     // Find bracketing precomputed stops and alpha-blend smoothly between them
     let lo: number = STACK_STOPS[0]
@@ -1113,8 +1123,8 @@ export class StageRenderer {
         state.wipe,
         () => ctx.drawImage(this.lightCanvas!, dx, dy, dw, dh),
         drawStacked,
-        '1 light (30 s)',
-        `${Math.round(n)} lights (${this.formatIntegration(Math.round(n))})`,
+        this.sc.oneLightLabel,
+        this.sc.multiLightsLabel(Math.round(n), this.formatIntegration(Math.round(n))),
         '#f0c078',
       )
     } else {
@@ -1170,7 +1180,7 @@ export class StageRenderer {
   ) {
     const raw64 = this.rawStackCanvases.get(64)!
     if (state.darkMode === 'master') {
-      this.drawSensorFrame(ctx, dx, dy, dw, dh, 'MASTER DARK · SEÑAL TÉRMICA (30 s · TAPA CERRADA)')
+      this.drawSensorFrame(ctx, dx, dy, dw, dh, this.sc.masterDarkTag)
       ctx.drawImage(this.masterDarkCanvas!, dx, dy, dw, dh)
       if (this.data) {
         this.drawDefectCallouts(ctx, dx, dy, dw, dh, now, this.masterDarkCanvas!, {
@@ -1182,7 +1192,7 @@ export class StageRenderer {
     }
 
     if (state.darkMode === 'compare') {
-      this.drawSensorFrame(ctx, dx, dy, dw, dh, 'CALIBRACIÓN DARK · ANTES vs. DESPUÉS')
+      this.drawSensorFrame(ctx, dx, dy, dw, dh, this.sc.darkCompareTag)
       this.drawSplitComparison(
         ctx,
         dx,
@@ -1192,15 +1202,15 @@ export class StageRenderer {
         state.wipe,
         () => ctx.drawImage(raw64, dx, dy, dw, dh),
         () => ctx.drawImage(this.darkSubtractedCanvas!, dx, dy, dw, dh),
-        'Sin Dark (píxeles calientes)',
-        'Light − Master Dark',
+        this.sc.noDarkLabel,
+        this.sc.darkSubtractedLabel,
         '#ff7456',
       )
       return
     }
 
     // Cinematic Sweeping Thermal Subtraction Beam
-    this.drawSensorFrame(ctx, dx, dy, dw, dh, 'RESTA TÉRMICA · LIGHT − MASTER DARK')
+    this.drawSensorFrame(ctx, dx, dy, dw, dh, this.sc.darkSweepTag)
     const duration = 2200
     let progress = 1
     if (this.sweepKind === 'dark' && this.sweepStartMs > 0) {
@@ -1265,7 +1275,7 @@ export class StageRenderer {
     now: number,
   ) {
     if (state.flatMode === 'flat') {
-      this.drawSensorFrame(ctx, dx, dy, dw, dh, 'MASTER FLAT · VIÑETEO Y SOMBRA DE POLVO')
+      this.drawSensorFrame(ctx, dx, dy, dw, dh, this.sc.masterFlatTag)
       ctx.drawImage(this.masterFlatCanvas!, dx, dy, dw, dh)
       if (this.data) {
         this.drawDefectCallouts(ctx, dx, dy, dw, dh, now, this.masterFlatCanvas!, {
@@ -1278,13 +1288,13 @@ export class StageRenderer {
     }
 
     if (state.flatMode === 'bias') {
-      this.drawSensorFrame(ctx, dx, dy, dw, dh, 'MASTER BIAS · NIVEL ELECTRÓNICO BASE (1/4000 s)')
+      this.drawSensorFrame(ctx, dx, dy, dw, dh, this.sc.masterBiasTag)
       ctx.drawImage(this.masterBiasCanvas!, dx, dy, dw, dh)
       return
     }
 
     if (state.flatMode === 'compare') {
-      this.drawSensorFrame(ctx, dx, dy, dw, dh, 'CALIBRACIÓN FLAT · ANTES vs. DESPUÉS')
+      this.drawSensorFrame(ctx, dx, dy, dw, dh, this.sc.flatCompareTag)
       this.drawSplitComparison(
         ctx,
         dx,
@@ -1294,8 +1304,8 @@ export class StageRenderer {
         state.wipe,
         () => ctx.drawImage(this.darkSubtractedCanvas!, dx, dy, dw, dh),
         () => ctx.drawImage(this.flatCalibratedCanvas!, dx, dy, dw, dh),
-        'Sin Flat (viñeteo y mota)',
-        '÷ Master Flat normalizado',
+        this.sc.noFlatLabel,
+        this.sc.divMasterFlatLabel,
         '#64d2ff',
       )
       if (this.data) this.drawFlatProfileOverlay(ctx, dx, dy, dw, dh, 1 - state.wipe)
@@ -1303,7 +1313,7 @@ export class StageRenderer {
     }
 
     // Sweeping Cyan Optical Flattening Wave
-    this.drawSensorFrame(ctx, dx, dy, dw, dh, 'CORRECCIÓN ÓPTICA · (LIGHT − DARK) ÷ MASTER FLAT')
+    this.drawSensorFrame(ctx, dx, dy, dw, dh, this.sc.flatSweepTag)
     const duration = 2200
     let progress = 1
     if (this.sweepKind === 'flat' && this.sweepStartMs > 0) {
@@ -1368,10 +1378,10 @@ export class StageRenderer {
   ) {
     const label =
       state.colorChannel === 'split3'
-        ? 'TRES FILTROS SEPARADOS · ROJO (R) | VERDE (G) | AZUL (B)'
+        ? this.sc.colorSplitTag
         : state.colorChannel === 'RGB'
-          ? 'CANALES COMBINADOS · COLOR REAL RGB'
-          : `FILTRO AISLADO · CANAL ${state.colorChannel}`
+          ? this.sc.colorRgbTag
+          : this.sc.colorIsoTag(state.colorChannel)
     this.drawSensorFrame(ctx, dx, dy, dw, dh, label)
 
     // Smooth 2D transition between 3 vertical R|G|B strips and full combined RGB color!
@@ -1400,9 +1410,9 @@ export class StageRenderer {
         color: string
         canvas: HTMLCanvasElement
       }[] = [
-        { ch: 'R', colIdx: 0, title: 'FILTRO ROJO · R', color: '#ff647c', canvas: this.channelTintedCanvases.R! },
-        { ch: 'G', colIdx: 1, title: 'FILTRO VERDE · G', color: '#42ea9e', canvas: this.channelTintedCanvases.G! },
-        { ch: 'B', colIdx: 2, title: 'FILTRO AZUL · B', color: '#58b0ff', canvas: this.channelTintedCanvases.B! },
+        { ch: 'R', colIdx: 0, title: this.sc.redFilter, color: '#ff647c', canvas: this.channelTintedCanvases.R! },
+        { ch: 'G', colIdx: 1, title: this.sc.greenFilter, color: '#42ea9e', canvas: this.channelTintedCanvases.G! },
+        { ch: 'B', colIdx: 2, title: this.sc.blueFilter, color: '#58b0ff', canvas: this.channelTintedCanvases.B! },
       ]
 
       // When mergeFactor = 0 -> each channel is clipped strictly to its vertical third.
@@ -1540,7 +1550,7 @@ export class StageRenderer {
           ctx.save()
           ctx.globalAlpha = hiResAlpha
           // Slight natural luminance balance so high-res photo looks rich, crisp & stars stay elegant white
-          ctx.filter = `contrast(${(1.04 + (state.detailContrast / 100) * 0.08).toFixed(2)}) saturate(0.92)`
+          ctx.filter = `contrast(${(1.04 + (state.detailContrast / 100) * 0.08).toFixed(2)}) saturate(0.98)`
           ctx.drawImage(this.referenceImage, dx, dy, dw, dh)
           ctx.restore()
         }
@@ -1553,7 +1563,11 @@ export class StageRenderer {
       dy,
       dw,
       dh,
-      `FINALIZACIÓN · HISTOGRAMA ${Math.round(state.stretchStrength)}% · LIMPIEZA ${Math.round(state.denoiseColor)}% · DETALLE ${Math.round(state.detailContrast)}%`,
+      this.sc.finishingTag(
+        Math.round(state.stretchStrength),
+        Math.round(state.denoiseColor),
+        Math.round(state.detailContrast),
+      ),
     )
 
     if (state.finalCompare === 'none') {
@@ -1562,9 +1576,9 @@ export class StageRenderer {
     }
 
     const leftMap: Record<Exclude<FinalCompareMode, 'none'>, { canvas: HTMLCanvasElement; label: string }> = {
-      ocular: { canvas: this.ocularCanvas!, label: 'Vista por el ocular' },
-      light: { canvas: this.lightCanvas!, label: '1 light sin calibrar' },
-      linear: { canvas: this.rgbLinearCanvas!, label: 'Imagen sin procesar' },
+      ocular: { canvas: this.ocularCanvas!, label: this.sc.compareOcular },
+      light: { canvas: this.lightCanvas!, label: this.sc.compareLight },
+      linear: { canvas: this.rgbLinearCanvas!, label: this.sc.compareLinear },
     }
     const leftEntry = leftMap[state.finalCompare]
     this.drawSplitComparison(
@@ -1577,7 +1591,7 @@ export class StageRenderer {
       () => ctx.drawImage(leftEntry.canvas, dx, dy, dw, dh),
       drawFinal,
       leftEntry.label,
-      'Resultado final',
+      this.sc.compareFinal,
       '#f0c078',
     )
   }
@@ -1771,9 +1785,7 @@ export class StageRenderer {
     ctx.fillStyle = '#a8e6ff'
     ctx.textAlign = 'left'
     ctx.fillText(
-      correctedBlend > 0.5
-        ? 'PERFIL ÓPTICO CORREGIDO (ILUMINACIÓN UNIFORME)'
-        : 'PERFIL DE LUZ DEL FLAT · CAÍDA EN ESQUINAS Y MOTA DE POLVO',
+      correctedBlend > 0.5 ? this.sc.flatProfileCorrected : this.sc.flatProfileRaw,
       boxX + 10,
       boxY + 11,
     )
@@ -1901,9 +1913,11 @@ export class StageRenderer {
       ctx.fillText(subtitle, bx + bw / 2, by + 25.5)
     }
 
+    const def = this.sc.defects
+
     if (flags.hot && this.data.hotPixels.length > 0) {
       const hp = this.data.hotPixels[0]
-      zoomPin(hp.u, hp.v, -95, -52, 6, 'PÍXEL CALIENTE', 'Calor del sensor · se borra con Dark', '#ff7659', 10)
+      zoomPin(hp.u, hp.v, -95, -52, 6, def.hotTitle, def.hotSub, '#ff7659', 10)
     }
 
     if (flags.ampGlow) {
@@ -1918,8 +1932,8 @@ export class StageRenderer {
       ctx.stroke()
       ctx.setLineDash([])
 
-      const title = 'RESPLANDOR TÉRMICO (AMP GLOW)'
-      const sub = 'Calor electrónico · desaparece con Dark'
+      const title = def.ampTitle
+      const sub = def.ampSub
       ctx.font = '700 9.5px ui-monospace, monospace'
       const bw = Math.max(ctx.measureText(title).width, 190) + 18
       const bx = gx - bw - 44
@@ -1950,8 +1964,8 @@ export class StageRenderer {
         96,
         -68,
         3,
-        'MOTA DE POLVO',
-        'Sombra circular · se borra con Flat',
+        def.dustTitle,
+        def.dustSub,
         '#64d2ff',
         18,
       )
@@ -1969,8 +1983,8 @@ export class StageRenderer {
       ctx.stroke()
       ctx.setLineDash([])
 
-      const title = 'VIÑETEO ÓPTICO'
-      const sub = 'Esquinas oscuras · se corrige con Flat'
+      const title = def.vigTitle
+      const sub = def.vigSub
       const bw = 204
       const bx = dx + dw * 0.13
       const by = dy + dh * 0.84
@@ -2081,8 +2095,8 @@ export class StageRenderer {
     // Telemetry pill right underneath the flying stack deck
     const statusText =
       p >= 1
-        ? `✓ MASTER ${labelName} (${burst.totalShots} TOMAS)`
-        : `📷 CAPTURANDO ${labelName} ${shotNum} / ${burst.totalShots}`
+        ? this.sc.burstMaster(labelName, burst.totalShots)
+        : this.sc.burstCapturing(labelName, shotNum, burst.totalShots)
     ctx.font = '700 10px ui-monospace, monospace'
     const pillW = Math.max(deckW, ctx.measureText(statusText).width + 18)
     const pillX = deckX + deckW - pillW
@@ -2217,7 +2231,7 @@ export class StageRenderer {
     ctx.shadowBlur = 0
 
     ctx.font = '600 9.5px ui-monospace, monospace'
-    const tag = state.stage === 'color' ? 'LUPA BAYER RGGB' : 'LUPA 4×'
+    const tag = state.stage === 'color' ? this.sc.loupeBayer : this.sc.loupe4x
     const tw = ctx.measureText(tag).width + 12
     ctx.fillStyle = 'rgba(7, 11, 18, 0.88)'
     ctx.beginPath()

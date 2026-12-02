@@ -9,6 +9,7 @@ import {
   type FrameType,
 } from '../science/darkroom.ts'
 import { poisson, randomGenerator } from '../science/stacking.ts'
+import type { TargetKind } from './targets.ts'
 
 export const STACK_STOPS = [1, 2, 4, 8, 16, 32, 64] as const
 export type StackStop = (typeof STACK_STOPS)[number]
@@ -29,6 +30,7 @@ export interface PipelineInitMessage {
   height: number
   pixels: Uint8ClampedArray
   shotSeed: number
+  targetKind?: TargetKind
 }
 
 export interface PipelineProgressMessage {
@@ -100,7 +102,7 @@ function dustDonutAttenuation(
  * Builds an observatory CMOS detector with physically authentic, beginner-legible
  * optical & thermal artifacts:
  * - Strong optical vignetting at the corners
- * - Two classic out-of-focus dust donuts (main near upper galaxy disk + secondary)
+ * - Two classic out-of-focus dust donuts (main near upper nebula field + secondary)
  * - CMOS amplifier glow (amp glow) radiating from the right edge
  * - Crisp, unmistakably visible hot pixels (including slight blooming on the hottest sites)
  * - Realistic subtle horizontal CMOS bias readout pattern (no artificial jail-bar stripes)
@@ -109,6 +111,7 @@ function buildObservatoryDetector(
   pixels: Uint8ClampedArray,
   width: number,
   height: number,
+  targetKind: TargetKind = 'nebula',
 ): { camera: Detector; hotPixels: HotPixel[]; dustMote: { u: number; v: number }; dustMoteSecondary: { u: number; v: number }; ampGlowCenter: { u: number; v: number } } {
   const size = width * height
   const source = new Float32Array(size)
@@ -172,9 +175,9 @@ function buildObservatoryDetector(
   const hotRnd = randomGenerator(202699)
   const hotPixels: HotPixel[] = []
 
-  // Guaranteed clear hero hot pixel in lower-left dark sky for unambiguous educational callout
+  // Guaranteed clear hero hot pixel in dark sky for unambiguous educational callout
   const heroCoords: [number, number, number][] = [
-    [0.34, 0.60, 74],
+    targetKind === 'nebula' ? [0.2, 0.58, 74] : [0.34, 0.6, 74],
     [0.22, 0.30, 68],
     [0.74, 0.72, 66],
     [0.44, 0.24, 62],
@@ -249,19 +252,10 @@ function captureObs(camera: Detector, frame: FrameType, index = 0) {
   return result
 }
 
-function buildOcularView(
-  pixels: Uint8ClampedArray,
-  width: number,
-  height: number,
-): Uint8ClampedArray {
+function boxBlur(src: Float32Array, width: number, height: number, radius: number): Float32Array {
   const size = width * height
-  const gray = new Float32Array(size)
-  for (let i = 0; i < size; i++) {
-    gray[i] = 0.2126 * pixels[4 * i] + 0.7152 * pixels[4 * i + 1] + 0.0722 * pixels[4 * i + 2]
-  }
-  const blur = new Float32Array(size)
   const tmp = new Float32Array(size)
-  const radius = 3
+  const out = new Float32Array(size)
   for (let y = 0; y < height; y++) {
     const row = y * width
     for (let x = 0; x < width; x++) {
@@ -270,7 +264,7 @@ function buildOcularView(
       for (let k = -radius; k <= radius; k++) {
         const xx = x + k
         if (xx >= 0 && xx < width) {
-          s += gray[row + xx]
+          s += src[row + xx]
           c++
         }
       }
@@ -288,23 +282,44 @@ function buildOcularView(
           c++
         }
       }
-      blur[y * width + x] = s / c
+      out[y * width + x] = s / c
     }
   }
+  return out
+}
+
+function buildOcularView(
+  pixels: Uint8ClampedArray,
+  width: number,
+  height: number,
+  _targetKind: TargetKind = 'nebula',
+): Uint8ClampedArray {
+  const size = width * height
+  const gray = new Float32Array(size)
+  for (let i = 0; i < size; i++) {
+    gray[i] = 0.2126 * pixels[4 * i] + 0.7152 * pixels[4 * i + 1] + 0.0722 * pixels[4 * i + 2]
+  }
+  const blur = boxBlur(gray, width, height, 3)
 
   const out = new Uint8ClampedArray(size)
-  const aspect = height / width
+  // Scotopic eyepiece view of an H-alpha emission nebula (Rosette NGC 2237 + NGC 2244):
+  // Human rod cells clearly resolve the central open star cluster, while the red hydrogen wreath
+  // appears only as an ultra-faint, ghostly smoky-gray cloud under dark skies.
+  const nebSignal = new Float32Array(size)
   for (let i = 0; i < size; i++) {
-    const px = i % width
-    const py = Math.floor(i / width)
-    const star = Math.max(0, gray[i] - blur[i] - 22) * 0.95
-    const x = px / width - 0.507
-    const y = (py / height - 0.51) * aspect
-    const u = 0.85 * x + 0.527 * y
-    const v = -0.527 * x + 0.85 * y
-    const r = Math.hypot(u, v * 2.65)
-    const nebula = 72 * Math.exp(-r * 34) + 22 * Math.exp(-r * 8.5)
-    out[i] = Math.max(0, Math.min(255, Math.round(10 + nebula + star)))
+    const r = pixels[4 * i]
+    const g = pixels[4 * i + 1]
+    const b = pixels[4 * i + 2]
+    // Subtract sharp star spikes so only extended nebulosity contributes to the diffuse veil
+    const diffuse = Math.min(gray[i], blur[i])
+    const ha = Math.max(0, r - 0.55 * (g + b) * 0.5)
+    nebSignal[i] = Math.max(0, 0.55 * diffuse + 0.45 * ha - 8)
+  }
+  const softNeb = boxBlur(nebSignal, width, height, 10)
+  for (let i = 0; i < size; i++) {
+    const star = Math.max(0, gray[i] - blur[i] - 16) * 1.15
+    const veil = 34 * Math.pow(Math.min(1, softNeb[i] / 95), 1.15)
+    out[i] = Math.max(0, Math.min(255, Math.round(9 + veil + star)))
   }
   return out
 }
@@ -329,14 +344,15 @@ function buildThumbnail(
 }
 
 self.onmessage = ({ data }: MessageEvent<PipelineInitMessage>) => {
-  const { width, height, pixels, shotSeed } = data
+  const { width, height, pixels, shotSeed, targetKind = 'nebula' } = data
   const size = width * height
   const { camera, hotPixels, dustMote, dustMoteSecondary, ampGlowCenter } = buildObservatoryDetector(
     pixels,
     width,
     height,
+    targetKind,
   )
-  const ocular = buildOcularView(pixels, width, height)
+  const ocular = buildOcularView(pixels, width, height, targetKind)
 
   const darkSingle = captureObs(camera, 'dark', 1)
   const flatSingle = captureObs(camera, 'flat', 1)

@@ -1,9 +1,21 @@
 {
-  "name": "from-photon-to-picture",
-  "version": "0.1.0",
+  "name": "astrophoto-anatomy",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A static interactive exhibition on telescope optics and astronomical imaging.",
+  "description": "Interactive 9-stage visual observatory explaining astrophotography from photon capture and telescope optics to stacking, calibration, RGB reconstruction, and post-processing.",
+  "author": "Pablo Reyes <https://pabloreyes.es>",
+  "homepage": "https://pabloreyes.github.io/astrophoto-anatomy/",
+  "keywords": [
+    "astrophotography",
+    "astronomy",
+    "interactive-visualization",
+    "physics-simulation",
+    "canvas",
+    "web-workers",
+    "typescript",
+    "optics"
+  ],
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build --base=./",

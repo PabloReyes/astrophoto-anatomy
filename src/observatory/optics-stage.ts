@@ -1,4 +1,6 @@
 import { collectingArea, fieldOfView, type Telescope } from '../science/optics.ts'
+import { MESSAGES, type Lang } from './i18n.ts'
+import type { TargetKind } from './targets.ts'
 
 export interface OpticsState {
   kind: Telescope
@@ -6,6 +8,10 @@ export interface OpticsState {
   focalMm: number    // 350..850
   paused: boolean
   targetName: string
+  targetKind: TargetKind
+  targetLabel: string
+  distanceLabel: string
+  lang: Lang
 }
 
 interface PhotonParticle {
@@ -27,7 +33,11 @@ export class OpticsBenchRenderer {
     apertureMm: 120,
     focalMm: 600,
     paused: false,
-    targetName: 'M 31',
+    targetName: 'NGC 2237',
+    targetKind: 'nebula',
+    targetLabel: 'NGC 2237 · ROSETA',
+    distanceLabel: '5.200 AÑOS LUZ',
+    lang: 'es',
   }
   private lastTime = 0
   private introHold = false
@@ -202,7 +212,7 @@ export class OpticsBenchRenderer {
     const halfAp = (this.state.apertureMm / 200) * Math.min(h * 0.27, 128)
     const focalNorm = (this.state.focalMm - 350) / 500
 
-    // During prelude (and fading out during reveal), show poetic M 31 -> deep-space parallel photon voyage!
+    // During prelude (and fading out during reveal), show poetic NGC 2237 -> deep-space parallel photon voyage!
     if (reveal < 0.99) {
       this.drawPreludeSpace(ctx, w, h, axisY, dt, now, 1 - reveal)
     }
@@ -228,7 +238,7 @@ export class OpticsBenchRenderer {
     ctx.stroke()
     ctx.restore()
 
-    // Distant galaxy badge on the far left
+    // Distant nebula badge on the far left
     this.drawIncomingLightHint(ctx, w, axisY, halfAp)
 
     // Draw telescope body & optical elements
@@ -328,25 +338,70 @@ export class OpticsBenchRenderer {
     ctx.save()
     ctx.globalAlpha = alpha
 
-    // Distant glowing M 31 Andromeda miniature on the left
+    // Distant glowing Rosette Nebula miniature on the left
     const gx = w * 0.14
     const gy = axisY
+    const rBase = Math.min(w, h) * 0.18
     ctx.save()
     ctx.translate(gx, gy)
-    ctx.rotate(-0.48)
-    ctx.scale(1, 0.36)
-    const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, Math.min(w, h) * 0.22)
-    halo.addColorStop(0, 'rgba(255, 244, 214, 0.95)')
-    halo.addColorStop(0.22, 'rgba(240, 192, 120, 0.55)')
-    halo.addColorStop(0.55, 'rgba(104, 178, 240, 0.22)')
-    halo.addColorStop(1, 'rgba(10, 16, 28, 0)')
-    ctx.fillStyle = halo
+    // Outer diffuse crimson-rose H-alpha emission cloud
+    const outerGlow = ctx.createRadialGradient(0, 0, rBase * 0.18, 0, 0, rBase * 1.15)
+    outerGlow.addColorStop(0, 'rgba(30, 14, 20, 0.25)')
+    outerGlow.addColorStop(0.28, 'rgba(235, 92, 108, 0.72)')
+    outerGlow.addColorStop(0.54, 'rgba(210, 56, 74, 0.46)')
+    outerGlow.addColorStop(0.82, 'rgba(140, 28, 48, 0.16)')
+    outerGlow.addColorStop(1, 'rgba(10, 16, 28, 0)')
+    ctx.fillStyle = outerGlow
     ctx.beginPath()
-    ctx.arc(0, 0, Math.min(w, h) * 0.22, 0, Math.PI * 2)
+    ctx.arc(0, 0, rBase * 1.15, 0, Math.PI * 2)
     ctx.fill()
+
+    // Soft rosy petal lobes around the central cavity
+    const lobes: [number, number, number][] = [
+      [-0.36, -0.18, 0.46],
+      [0.34, -0.24, 0.44],
+      [0.38, 0.24, 0.48],
+      [-0.28, 0.34, 0.46],
+      [0.02, -0.4, 0.4],
+    ]
+    for (const [lx, ly, lr] of lobes) {
+      const lg = ctx.createRadialGradient(lx * rBase, ly * rBase, 1, lx * rBase, ly * rBase, lr * rBase)
+      lg.addColorStop(0, 'rgba(255, 132, 144, 0.42)')
+      lg.addColorStop(0.6, 'rgba(214, 58, 76, 0.18)')
+      lg.addColorStop(1, 'rgba(214, 58, 76, 0)')
+      ctx.fillStyle = lg
+      ctx.beginPath()
+      ctx.arc(lx * rBase, ly * rBase, lr * rBase, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // Central hollow cavity + twinkling NGC 2244 open star cluster
+    const cavity = ctx.createRadialGradient(0, 0, 0, 0, 0, rBase * 0.34)
+    cavity.addColorStop(0, 'rgba(6, 10, 18, 0.72)')
+    cavity.addColorStop(1, 'rgba(6, 10, 18, 0)')
+    ctx.fillStyle = cavity
+    ctx.beginPath()
+    ctx.arc(0, 0, rBase * 0.34, 0, Math.PI * 2)
+    ctx.fill()
+
+    const cluster: [number, number, number][] = [
+      [-5, -4, 1.8],
+      [4, -7, 2.2],
+      [7, 2, 1.5],
+      [-3, 6, 1.6],
+      [1, 1, 1.9],
+      [-8, 3, 1.2],
+      [0, -11, 1.3],
+    ]
+    ctx.fillStyle = '#fff6e8'
+    for (const [sx, sy, sr] of cluster) {
+      ctx.beginPath()
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2)
+      ctx.fill()
+    }
     ctx.restore()
 
-    // Subtle distance trajectory line from Andromeda toward Earth
+    // Subtle distance trajectory line from the Rosette Nebula toward Earth
     const ex = w * 0.87
     const lineGrad = ctx.createLinearGradient(gx + 34, axisY, ex - 22, axisY)
     lineGrad.addColorStop(0, 'rgba(240, 192, 120, 0.38)')
@@ -376,7 +431,7 @@ export class OpticsBenchRenderer {
     ctx.arc(ex, axisY, 5.5, 0, Math.PI * 2)
     ctx.fill()
 
-    // Parallel photon packets streaming freely through deep space from Andromeda toward Earth!
+    // Parallel photon packets streaming freely through deep space from the Rosette Nebula toward Earth!
     ctx.save()
     ctx.globalCompositeOperation = 'lighter'
     for (const p of this.photons) {
@@ -404,14 +459,15 @@ export class OpticsBenchRenderer {
     ctx.restore()
 
     // Minimalist poetic astronomical annotations
+    const copy = MESSAGES[this.state.lang].opticsCanvas
     ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace'
-    ctx.fillStyle = '#f0c078'
+    ctx.fillStyle = this.state.targetKind === 'nebula' ? '#ff9ba6' : '#f0c078'
     ctx.textAlign = 'center'
-    ctx.fillText('M 31 · ANDRÓMEDA', gx, axisY + Math.min(h * 0.16, 78))
+    ctx.fillText(this.state.targetLabel, gx, axisY + Math.min(h * 0.19, 92))
     ctx.fillStyle = '#8ae2ff'
-    ctx.fillText('LA TIERRA', ex, axisY + 46)
+    ctx.fillText(copy.earth, ex, axisY + 46)
     ctx.fillStyle = 'rgba(204, 222, 240, 0.72)'
-    ctx.fillText('VIAJE DE LOS FOTONES · 2,5 MILLONES DE AÑOS LUZ', (gx + ex) / 2, axisY - Math.min(h * 0.26, 122))
+    ctx.fillText(copy.photonVoyage(this.state.distanceLabel), (gx + ex) / 2, axisY - Math.min(h * 0.26, 122))
     ctx.restore()
   }
 
@@ -669,6 +725,9 @@ export class OpticsBenchRenderer {
       ctx.fillText(text, x, y)
     }
 
+    const copy = MESSAGES[this.state.lang].opticsCanvas
+    const fRatioStr = (this.state.focalMm / this.state.apertureMm).toFixed(1)
+
     // Aperture bracket on left
     const dimX = w * 0.145
     ctx.strokeStyle = 'rgba(240, 192, 120, 0.65)'
@@ -681,15 +740,15 @@ export class OpticsBenchRenderer {
     ctx.moveTo(dimX - 5, axisY + halfAp)
     ctx.lineTo(dimX + 5, axisY + halfAp)
     ctx.stroke()
-    drawTag(`ABERTURA ${this.state.apertureMm} MM`, dimX, axisY - halfAp - 12, 'center', '#f0c078')
+    drawTag(copy.aperture(this.state.apertureMm), dimX, axisY - halfAp - 12, 'center', '#f0c078')
 
     // Incoming light label
-    drawTag(`LUZ DE ${this.state.targetName}`, w * 0.035, h * 0.12, 'left', '#8ae2ff')
-    drawTag('RAYOS PARALELOS', w * 0.035, h * 0.12 + 15, 'left', 'rgba(186, 214, 236, 0.72)')
+    drawTag(copy.lightFrom(this.state.targetName), w * 0.035, h * 0.12, 'left', '#8ae2ff')
+    drawTag(copy.parallelRays, w * 0.035, h * 0.12 + 15, 'left', 'rgba(186, 214, 236, 0.72)')
 
     if (this.state.kind === 'refractor') {
-      drawTag('LENTE OBJETIVO', w * 0.27, axisY + halfAp + 30, 'center', '#a5e5ff')
-      drawTag('PLANO FOCAL · SENSOR', focusPt[0], focusPt[1] - 46, 'center', '#f0c078')
+      drawTag(copy.objectiveLens, w * 0.27, axisY + halfAp + 30, 'center', '#a5e5ff')
+      drawTag(copy.focalPlaneSensor, focusPt[0], focusPt[1] - 46, 'center', '#f0c078')
 
       // Focal length ruler at bottom
       const rulerY = Math.min(h - 28, axisY + halfAp + 56)
@@ -703,18 +762,18 @@ export class OpticsBenchRenderer {
       ctx.lineTo(focusPt[0], rulerY + 5)
       ctx.stroke()
       drawTag(
-        `DISTANCIA FOCAL · ${this.state.focalMm} MM (f/${(this.state.focalMm / this.state.apertureMm).toFixed(1)})`,
+        copy.focalLength(this.state.focalMm, fRatioStr),
         (w * 0.27 + focusPt[0]) / 2,
         rulerY - 8,
         'center',
         '#c9dae8',
       )
     } else {
-      drawTag('ESPEJO PARABÓLICO PRIMARIO', w * 0.8, axisY + halfAp + 32, 'center', '#a5e5ff')
-      drawTag('ESPEJO SECUNDARIO 45°', w * 0.34, axisY + halfAp + 32, 'center', '#c8f2ff')
-      drawTag('SENSOR / OCULAR', focusPt[0] + 44, focusPt[1] - 6, 'left', '#f0c078')
+      drawTag(copy.primaryMirror, w * 0.8, axisY + halfAp + 32, 'center', '#a5e5ff')
+      drawTag(copy.secondaryMirror, w * 0.34, axisY + halfAp + 32, 'center', '#c8f2ff')
+      drawTag(copy.sensorEyepiece, focusPt[0] + 44, focusPt[1] - 6, 'left', '#f0c078')
       drawTag(
-        `FOCAL ${this.state.focalMm} MM · f/${(this.state.focalMm / this.state.apertureMm).toFixed(1)}`,
+        copy.focalShort(this.state.focalMm, fRatioStr),
         w * 0.57,
         Math.min(h - 20, axisY + halfAp + 54),
         'center',

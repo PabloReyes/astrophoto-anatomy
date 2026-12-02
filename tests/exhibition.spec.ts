@@ -1,93 +1,222 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const raster = (page: Page, id: string) => page.locator(id).evaluate((c: HTMLCanvasElement) => c.toDataURL())
+const canvasSnapshot = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((c: HTMLCanvasElement) => c.toDataURL())
 
-test('operate the camera, inspect four frame types and compare their corrections', async ({ page, isMobile }) => {
-  const errors: string[] = []
-  page.on('pageerror', e => errors.push(e.message))
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
-  page.on('requestfailed', r => errors.push(r.url()))
-  page.on('response', r => { if (r.status()>=400) errors.push(r.url()) })
-  page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1:4184/telescope/')) errors.push(r.url()) })
-  await page.goto('./mesa.html')
-  await expect(page.getByRole('heading', { name: 'Galaxia de Andrómeda' })).toBeVisible()
-  await page.waitForFunction(() => document.querySelector<HTMLCanvasElement>('#left-image')?.width === 448)
-  const plateHeight = (await page.locator('#screen').boundingBox())!.height
-  const before = await raster(page,'#left-image')
-  await page.getByRole('button',{name:'Disparar otro light'}).click()
-  expect(await raster(page,'#left-image')).not.toBe(before)
-  await expect(page.locator('#shot-note')).toContainText('Toma 2')
-  await page.locator('#wipe').focus()
-  await page.keyboard.press('End')
-  await expect(page.locator('#wipe')).toHaveValue('100')
-  await page.getByRole('button',{name:'Calibrar la toma'}).click()
-  await expect(page).toHaveURL(/#calibracion$/)
-  const maps = new Set()
-  for (const type of ['light','dark','flat','bias']) {
-    await page.locator('[data-frame="'+type+'"]').click()
-    maps.add(await raster(page,'#right-image'))
-    await page.getByRole('button',{name:'Ver su efecto'}).click()
-    await expect(page.locator('#wipe')).toBeVisible()
-    expect(await raster(page,'#left-image')).not.toBe(await raster(page,'#right-image'))
-    await page.getByRole('button',{name:'Ver la toma'}).click()
-    await expect(page.locator('#wipe')).toBeHidden()
-  }
-  if (!isMobile) expect((await page.locator('#screen').boundingBox())!.height).toBeCloseTo(plateHeight,0)
-  expect(maps.size).toBe(4)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  expect(errors).toEqual([])
+test.describe('Spanish locale (auto-detected via es-ES)', () => {
+  test.use({ locale: 'es-ES' })
+
+  test('loads hero with zero external requests and explores all 9 observatory stages', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+    page.on('console', (m) => {
+      if (m.type() === 'error') errors.push(`console: ${m.text()}`)
+    })
+    page.on('requestfailed', (r) => errors.push(`failed: ${r.url()}`))
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`)
+    })
+    page.on('request', (r) => {
+      const url = r.url()
+      if (!url.startsWith('http://127.0.0.1:4184/astrophoto-anatomy/') && !url.startsWith('data:') && !url.startsWith('blob:')) {
+        errors.push(`external request: ${url}`)
+      }
+    })
+
+    await page.goto('./')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    await expect(page.locator('#hero-intro')).toBeVisible()
+    await expect(page.locator('#hero-coords')).toContainText('NEBULOSA ROSETA')
+    await expect(page.locator('#hero-intro [data-lang="es"]')).toHaveAttribute('aria-pressed', 'true')
+
+    // Enter interactive observatory
+    await page.locator('#hero-enter').click()
+    await expect(page.locator('#hero-intro')).toBeHidden()
+
+    // Stage 01: Optics bench
+    await expect(page.locator('#step-pill')).toHaveText('01 / 09')
+    await page.locator('[data-optics-view="telescope"]').click()
+    await page.locator('[data-optics-kind="newtonian"]').click()
+    await expect(page.locator('[data-optics-kind="newtonian"]')).toHaveAttribute('aria-pressed', 'true')
+    const gainBefore = await page.locator('#m-gain').innerText()
+    await page.locator('#ap-slider').fill('180')
+    await page.locator('#ap-slider').dispatchEvent('input')
+    await expect(page.locator('#m-gain')).not.toHaveText(gainBefore)
+
+    // Wait for Web Worker pipeline to finish synthesizing observatory frames
+    await expect(page.locator('#stage-status')).toContainText('NGC 2237', { timeout: 25000 })
+
+    // Stage 02: Ocular
+    await page.locator('[data-stage="1"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('02 / 09')
+    await page.locator('#bortle-slider').fill('7')
+    await page.locator('#bortle-slider').dispatchEvent('input')
+    await expect(page.locator('#bortle-out')).toContainText('Ciudad')
+
+    // Stage 03: Equatorial mount & autoguiding
+    await page.locator('[data-stage="2"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('03 / 09')
+    await page.locator('[data-track="eq-guided"]').click()
+    await expect(page.locator('#t-stars')).toContainText('Puntuales')
+
+    // Stage 04: Single Light frame
+    await page.locator('[data-stage="3"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('04 / 09')
+    await expect(page.locator('#stage-canvas')).toBeVisible()
+    const shotBefore = await canvasSnapshot(page, '#stage-canvas')
+    await page.locator('#btn-shoot-light').click()
+    await expect(page.locator('#shot-num')).toHaveText('#2')
+    await page.waitForTimeout(120)
+    expect(await canvasSnapshot(page, '#stage-canvas')).not.toBe(shotBefore)
+
+    // Stage 05: Stacking 1 -> 64 lights
+    await page.locator('[data-stage="4"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('05 / 09')
+    await page.locator('#stack-slider').fill('64')
+    await page.locator('#stack-slider').dispatchEvent('input')
+    await expect(page.locator('#stack-out')).toContainText('64 / 64')
+    await page.locator('#btn-stack-cmp').click()
+    await expect(page.locator('#btn-stack-cmp')).toHaveAttribute('aria-pressed', 'true')
+
+    // Stage 06: Dark calibration
+    await page.locator('[data-stage="5"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('06 / 09')
+    await page.locator('[data-dark-mode="master"]').click()
+    await expect(page.locator('[data-dark-mode="master"]')).toHaveAttribute('aria-pressed', 'true')
+
+    // Stage 07: Flat & Bias calibration
+    await page.locator('[data-stage="6"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('07 / 09')
+    await page.locator('[data-flat-mode="flat"]').click()
+    await expect(page.locator('[data-flat-mode="flat"]')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('[data-flat-mode="bias"]').click()
+    await expect(page.locator('[data-flat-mode="bias"]')).toHaveAttribute('aria-pressed', 'true')
+
+    // Stage 08: RGB Color reconstruction
+    await page.locator('[data-stage="7"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('08 / 09')
+    await page.locator('#btn-merge-rgb').click()
+    await expect(page.locator('[data-ch="RGB"]')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('#bayer-cells')).toContainText(/R\s*\d/)
+
+    // Stage 09: Final post-processing & finale
+    await page.locator('[data-stage="8"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('09 / 09')
+    await page.locator('#stretch-slider').fill('0')
+    await page.locator('#stretch-slider').dispatchEvent('input')
+    const histAtZero = await page.locator('#hist-r').getAttribute('points')
+    await page.locator('#stretch-slider').fill('100')
+    await page.locator('#stretch-slider').dispatchEvent('input')
+    expect(await page.locator('#hist-r').getAttribute('points')).not.toBe(histAtZero)
+    await page.locator('[data-final-cmp="ocular"]').click()
+    await expect(page.locator('[data-final-cmp="ocular"]')).toHaveAttribute('aria-pressed', 'true')
+
+    // Open finale
+    await page.locator('#btn-next').click()
+    await expect(page.locator('#tour-finale')).toBeVisible()
+    await page.locator('#finale-explore').click()
+    await expect(page.locator('#tour-finale')).toBeHidden()
+
+    // No horizontal overflow
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
+    expect(errors).toEqual([])
+  })
+
+  test('supports deep-linking (?paso=) and reduced motion', async ({ page }) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`)
+    })
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('./?paso=color')
+    await expect(page.locator('#hero-intro')).toBeHidden()
+    await expect(page.locator('#step-pill')).toHaveText('08 / 09')
+    await expect(page.locator('#stage-status')).toContainText('Nebulosa Roseta', { timeout: 25000 })
+
+    // Autoguide dock opens and closes cleanly
+    await page.locator('#btn-autoguide').click()
+    await expect(page.locator('#autoguide-dock')).toBeVisible()
+    await expect(page.locator('#ag-chapter')).toContainText('Fotones')
+    await page.locator('#ag-stop').click()
+    await expect(page.locator('#autoguide-dock')).toBeHidden()
+
+    expect(errors).toEqual([])
+  })
 })
 
-test('reuse a measured mosaic through stacking, RGB inspection and display stretch', async ({ page }) => {
-  await page.goto('./#apilado')
-  await page.locator('#count-range').focus()
-  await page.keyboard.press('Home')
-  await expect(page.locator('#right-label')).toHaveText('1 × 30 s')
-  expect(await raster(page,'#left-image')).toBe(await raster(page,'#right-image'))
-  await page.keyboard.press('End')
-  await expect(page.locator('#right-label')).toHaveText('120 × 30 s', {timeout: 20000})
-  await expect(page.locator('#integration')).toHaveText('60 min')
-  expect(await raster(page,'#left-image')).not.toBe(await raster(page,'#right-image'))
-  await page.locator('[data-step="3"]').click()
-  await expect(page.locator('#right-label')).toHaveText('Reconstrucción RGB')
-  const color = await raster(page,'#right-image')
-  const initial = await page.locator('#bayer-grid').innerText()
-  await page.getByRole('button',{name:'Muestrear otro punto'}).click()
-  expect(await page.locator('#bayer-grid').innerText()).not.toBe(initial)
-  for (const channel of ['R','G','B']) {
-    await page.locator('[data-channel="'+channel+'"]').click()
-    expect(await raster(page,'#right-image')).not.toBe(color)
-  }
-  await page.locator('[data-channel="RGB"]').click()
-  expect(await raster(page,'#right-image')).toBe(color)
-  await page.locator('[data-step="4"]').click()
-  await page.locator('#stretch-range').focus()
-  await page.keyboard.press('Home')
-  expect(await raster(page,'#left-image')).toBe(await raster(page,'#right-image'))
-  const histogram = await page.locator('#histogram polygon').getAttribute('points')
-  await page.keyboard.press('End')
-  expect(await raster(page,'#left-image')).not.toBe(await raster(page,'#right-image'))
-  expect(await page.locator('#histogram polygon').getAttribute('points')).not.toBe(histogram)
-  await page.getByRole('button',{name:'Volver a la captura'}).click()
-  await expect(page).toHaveURL(/#captura$/)
-})
+test.describe('English locale auto-detection & live bilingual switching', () => {
+  test.use({ locale: 'en-US' })
 
-test('enlarge the plate, consult notes and switch optics with reduced motion', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion:'reduce' })
-  await page.goto('./mesa.html')
-  await page.getByRole('button',{name:'Ampliar el visor'}).click()
-  await expect(page.getByRole('dialog',{name:'Visor ampliado'})).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('button',{name:'Ampliar el visor'})).toBeFocused()
-  await page.getByRole('button',{name:'Cuaderno',exact:true}).click()
-  await page.getByText('¿De dónde viene el color?',{exact:true}).click()
-  await expect(page.getByText(/Los filtros de la cámara miden bandas/)).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('button',{name:'Cuaderno',exact:true})).toBeFocused()
-  await page.getByRole('button',{name:'Óptica',exact:true}).click()
-  await page.getByRole('button',{name:'Newtoniano',exact:true}).click()
-  await expect(page.getByRole('img',{name:'Corte óptico del telescopio newtoniano'})).toBeVisible()
-  await expect(page.locator('.pulse').first()).toBeHidden()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('button',{name:'Óptica',exact:true})).toBeFocused()
+  test('auto-detects English, switches ES/EN live, and loads English autoguide audio & subtitles', async ({ page }) => {
+    const errors: string[] = []
+    const requestedAudio: string[] = []
+    page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(`http ${r.status()}: ${r.url()}`)
+      if (r.url().endsWith('.mp3')) requestedAudio.push(r.url())
+    })
+
+    await page.goto('./')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page).toHaveTitle(/Anatomy of an Astrophotograph/)
+    await expect(page.locator('#hero-coords')).toContainText('ROSETTE NEBULA · 5,200 LIGHT-YEARS')
+    await expect(page.locator('.hero-title')).toContainText('astrophotograph')
+    await expect(page.locator('#hero-intro [data-lang="en"]')).toHaveAttribute('aria-pressed', 'true')
+
+    // Switch to Spanish right on the hero, then back to English
+    await page.locator('#hero-intro [data-lang="es"]').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    await expect(page.locator('#hero-coords')).toContainText('NEBULOSA ROSETA')
+    await page.locator('#hero-intro [data-lang="en"]').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('#hero-coords')).toContainText('ROSETTE NEBULA')
+
+    // Enter observatory in English
+    await page.locator('#hero-enter').click()
+    await expect(page.locator('#hero-intro')).toBeHidden()
+    await expect(page.locator('#stage-heading')).toContainText('Gathering light')
+    await expect(page.locator('#btn-autoguide')).toContainText('Narrated tour')
+
+    // Check English controls on Stage 02 and Stage 03
+    await page.locator('[data-stage="1"]').click()
+    await page.locator('#bortle-slider').fill('7')
+    await page.locator('#bortle-slider').dispatchEvent('input')
+    await expect(page.locator('#bortle-out')).toContainText('City')
+
+    await page.locator('[data-stage="2"]').click()
+    await page.locator('[data-track="eq-guided"]').click()
+    await expect(page.locator('#t-stars')).toContainText('Pinpoint')
+
+    // Start narrated tour in English and verify English chapter, subtitle, and MP3 load
+    await page.locator('#btn-autoguide').click()
+    await expect(page.locator('#autoguide-dock')).toBeVisible()
+    await expect(page.locator('#ag-chapter')).toContainText('01 · Photons & optics')
+    await expect(page.locator('#ag-subtitle')).toContainText('Welcome.')
+
+    // Switch to Spanish mid-tour and verify live switch to Spanish narration & UI
+    await page.locator('.obs-header [data-lang="es"]').click()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    await expect(page.locator('#ag-chapter')).toContainText('01 · Fotones y óptica')
+    await expect(page.locator('#ag-subtitle')).toContainText('Bienvenido.')
+
+    // Switch back to English and verify preference persists across reload
+    await page.locator('.obs-header [data-lang="en"]').click()
+    await expect(page.locator('#ag-chapter')).toContainText('01 · Photons & optics')
+    await page.locator('#ag-stop').click()
+
+    await page.goto('./?step=finishing')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('#step-pill')).toHaveText('09 / 09')
+    await expect(page.locator('#stage-status')).toContainText('Rosette Nebula', { timeout: 25000 })
+
+    // Verify both English and Spanish MP3s were fetched without 404s
+    expect(requestedAudio.some((u) => u.includes('/audio/en/autoguide-01-optics.mp3'))).toBe(true)
+    expect(requestedAudio.some((u) => u.includes('/audio/autoguia-01-optica.mp3'))).toBe(true)
+
+    // No horizontal overflow
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
+    expect(errors).toEqual([])
+  })
 })

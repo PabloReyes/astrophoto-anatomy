@@ -1,38 +1,49 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#05070c">
-  <meta name="description" content="Observatorio interactivo de astrofotografía: óptica, ocular, lights, apilado, darks, flats, bias, matriz Bayer RGB y revelado no lineal.">
-  <title>De Fotón a Galaxia · Observatorio Interactivo · Photon to Picture</title>
-  <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <script>
-    if (['#captura', '#calibracion', '#apilado', '#color', '#revelado'].includes(location.hash)) {
-      location.replace('./mesa.html' + location.search + location.hash);
-    }
-  </script>
+  <meta name="author" content="Pablo Reyes">
+  <meta name="description" content="Anatomy of an Astrophotograph: interactive visual guide from ancient photons and telescope optics to stacking, calibration, RGB color, and post-processing.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Anatomy of an Astrophotograph">
+  <meta property="og:description" content="Interactive visual guide with narrated audio tour and real-time physics simulations: from telescope optics and tracking to stacking, calibration, and finishing.">
+  <meta property="og:image" content="./og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Anatomy of an Astrophotograph — Rosette Nebula (NGC 2237)">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Anatomy of an Astrophotograph">
+  <meta name="twitter:description" content="Discover step by step how an astrophotograph is built with live optical, tracking, calibration, and post-processing simulations.">
+  <meta name="twitter:image" content="./og-cover.jpg">
+  <title>Anatomy of an Astrophotograph</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <script type="module" src="/src/observatory/app.ts"></script>
 </head>
 <body>
   <canvas id="starfield" aria-hidden="true"></canvas>
 
   <!-- Full-Viewport Cinematic Hero Introduction -->
-  <section id="hero-intro" class="hero-intro" aria-label="Introducción a Photon to Picture">
+  <section id="hero-intro" class="hero-intro" data-active-target="roseta" aria-label="Introducción a Anatomía de una astrofotografía">
     <div class="hero-bg" aria-hidden="true">
-      <img src="./images/andromeda.webp" alt="" decoding="async" fetchpriority="high">
+      <img id="hero-bg-img" src="./images/roseta.webp" alt="" decoding="async" fetchpriority="high">
       <div class="hero-vignette"></div>
     </div>
 
     <div class="hero-topbar">
       <div class="brand-lockup">
-        <img src="/mark.svg" alt="" width="28" height="28">
-        <div>
-          <span class="brand-title">Photon to Picture</span>
-          <span class="brand-sub">Observatorio Interactivo</span>
+        <img src="./mark.svg" alt="" width="28" height="28">
+        <span class="brand-title">Anatomía de una astrofotografía</span>
+      </div>
+      <div class="hero-target-bar">
+        <span id="hero-coords" class="hero-coords">NGC 2237 · NEBULOSA ROSETA · 5.200 AÑOS LUZ</span>
+        <div class="lang-switch hero-lang-switch" role="group" aria-label="Selector de idioma">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
       </div>
-      <span class="hero-coords">M 31 · ANDRÓMEDA · 2,5 M AÑOS LUZ</span>
     </div>
 
     <div class="hero-content">
@@ -57,8 +68,8 @@
         <span>Desliza hacia abajo o pulsa para entrar</span>
         <i class="hero-chevron" aria-hidden="true">↓</i>
       </button>
-      <span class="hero-credit">
-        Sitio hecho por <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a> · Fotografía de M 31: <a href="https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg" target="_blank" rel="noreferrer">Adam Evans</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>)
+      <span id="hero-credit" class="hero-credit">
+        Sitio y fotografía: <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a>
       </span>
     </div>
   </section>
@@ -67,21 +78,15 @@
     <!-- Top HUD -->
     <header class="obs-header">
       <a href="./" class="brand-lockup">
-        <img src="/mark.svg" alt="" width="28" height="28">
-        <div>
-          <span class="brand-title">Photon to Picture</span>
-          <span class="brand-sub">Observatorio Interactivo</span>
-        </div>
+        <img src="./mark.svg" alt="" width="28" height="28">
+        <span class="brand-title">Anatomía de una astrofotografía</span>
       </a>
 
-      <div class="hud-center">
-        <div class="target-pill" aria-label="Objeto observado">
-          <i class="dot" aria-hidden="true"></i>
-          <span>M 31 · Galaxia de Andrómeda</span>
-        </div>
-      </div>
-
       <nav class="hud-actions" aria-label="Herramientas">
+        <div class="lang-switch" role="group" aria-label="Selector de idioma">
+          <button type="button" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
         <button type="button" id="btn-autoguide" class="hud-btn play-tour" aria-pressed="false">▶ Autoguía narrada</button>
       </nav>
     </header>
@@ -164,8 +169,7 @@
     </nav>
 
     <footer class="obs-footer">
-      <span>Sitio hecho por <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a></span>
-      <span>Fotografía de M 31: <a href="https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg" target="_blank" rel="noreferrer">Adam Evans</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a></span>
+      <span id="obs-photo-credit">Sitio y fotografía: <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a></span>
     </footer>
   </div>
 
@@ -176,25 +180,26 @@
   <!-- Full-Viewport Cinematic Tour Finale -->
   <section id="tour-finale" class="tour-finale" aria-label="Cierre del recorrido" hidden>
     <div class="finale-bg" aria-hidden="true">
-      <img src="./images/andromeda.webp" alt="" decoding="async">
+      <img id="finale-bg-img" src="./images/roseta.webp" alt="" decoding="async">
       <div class="finale-vignette"></div>
     </div>
 
     <div class="finale-topbar">
       <div class="brand-lockup">
-        <img src="/mark.svg" alt="" width="28" height="28">
-        <div>
-          <span class="brand-title">Photon to Picture</span>
-          <span class="brand-sub">Observatorio Interactivo</span>
-        </div>
+        <img src="./mark.svg" alt="" width="28" height="28">
+        <span class="brand-title">Anatomía de una astrofotografía</span>
+      </div>
+      <div class="lang-switch hero-lang-switch" role="group" aria-label="Selector de idioma">
+        <button type="button" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
     </div>
 
     <div class="finale-content">
-      <h2 class="finale-title">Luz real, atrapada<br><em>fotón a fotón.</em></h2>
-      <p class="finale-lead">
-        Lo que ves no se ha inventado en un ordenador: son fotones que salieron de Andrómeda hace
-        2,5 millones de años y atravesaron el vacío hasta chocar contra un sensor. La astrofotografía
+      <h2 class="finale-title">Técnica, paciencia<br><em>y luz real.</em></h2>
+      <p id="finale-lead" class="finale-lead">
+        Lo que ves no se ha inventado en un ordenador: son fotones emitidos por el hidrógeno de la Nebulosa Roseta hace
+        5.200 años que atravesaron nuestra galaxia hasta chocar contra un sensor. La astrofotografía
         no crea la belleza del universo; solo nos enseña a revelarla con paciencia.
       </p>
       <div class="finale-actions">
@@ -208,9 +213,8 @@
     </div>
 
     <div class="finale-bottom">
-      <span class="finale-hint">Sitio hecho por <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a></span>
-      <span class="hero-credit">
-        Fotografía de M 31: <a href="https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg" target="_blank" rel="noreferrer">Adam Evans</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>
+      <span id="finale-credit" class="hero-credit">
+        Sitio y fotografía: <a href="https://pabloreyes.es" target="_blank" rel="noreferrer">Pablo Reyes</a>
       </span>
     </div>
   </section>

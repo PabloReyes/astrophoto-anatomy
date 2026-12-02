@@ -1,12 +1,14 @@
 /**
- * Choreographed "Autoguía" (Cinema Guided Tour) engine.
+ * Choreographed "Autoguide" (Cinema Guided Tour) engine.
  * Synchronizes pre-recorded ElevenLabs narration MP3s + word-level timestamps
- * (`autoguide-timings.json`) with live subtitles, a luminous guided pointer,
- * spotlight ripples, and automated UI interactions.
+ * (`autoguide-timings.json` for ES, `autoguide-timings-en.json` for EN) with live
+ * subtitles, a luminous guided pointer, spotlight ripples, and automated UI interactions.
  */
 
-import rawTimings from './autoguide-timings.json'
-import type { CalibrationBurstKind } from './stage-renderer.ts'
+import rawTimingsEs from './autoguide-timings.json'
+import rawTimingsEn from './autoguide-timings-en.json'
+import { MESSAGES, type Lang } from './i18n.ts'
+import type { CalibrationBurstKind, StageId } from './stage-renderer.ts'
 
 interface ChapterTimingData {
   file: string
@@ -15,7 +17,10 @@ interface ChapterTimingData {
   triggers: Record<string, number>
 }
 
-const TIMINGS = rawTimings as Record<string, ChapterTimingData>
+const TIMINGS_BY_LANG: Record<Lang, Record<string, ChapterTimingData>> = {
+  es: rawTimingsEs as Record<string, ChapterTimingData>,
+  en: rawTimingsEn as Record<string, ChapterTimingData>,
+}
 
 export type GuideAction =
   | { at: number; type: 'click'; selector: string }
@@ -31,7 +36,7 @@ export interface GuideCue {
 }
 
 export interface GuideChapter {
-  id: string
+  id: StageId
   stageIndex: number
   title: string
   audioUrl?: string
@@ -43,156 +48,164 @@ export interface GuideChapter {
 /** Lead time (seconds) before a click so the ghost pointer finishes gliding right on the word */
 const CLICK_LEAD = 0.36
 
-function atTrigger(chapterId: string, phrase: string, fallback: number, lead = 0): number {
-  const t = TIMINGS[chapterId]?.triggers?.[phrase]
+function atTrigger(
+  timings: Record<string, ChapterTimingData>,
+  chapterId: StageId,
+  phrase: string,
+  fallback: number,
+  lead = 0,
+): number {
+  const t = timings[chapterId]?.triggers?.[phrase]
   return Math.max(0.05, Number(((typeof t === 'number' ? t : fallback) - lead).toFixed(3)))
 }
 
 function buildChapter(
-  id: string,
+  timings: Record<string, ChapterTimingData>,
+  lang: Lang,
+  id: StageId,
   stageIndex: number,
-  title: string,
   fallbackDurationSec: number,
-  fallbackCues: GuideCue[],
   actions: GuideAction[],
 ): GuideChapter {
-  const timing = TIMINGS[id]
+  const timing = timings[id]
   return {
     id,
     stageIndex,
-    title,
+    title: MESSAGES[lang].autoguide.chapters[id],
     audioUrl: timing ? `./audio/${timing.file}` : undefined,
     fallbackDurationSec: timing ? timing.duration : fallbackDurationSec,
-    cues: timing?.cues?.length ? timing.cues : fallbackCues,
+    cues: timing?.cues?.length ? timing.cues : [],
     actions,
   }
 }
 
-export const GUIDE_CHAPTERS: readonly GuideChapter[] = [
-  buildChapter(
-    'optica',
-    0,
-    '01 · Fotones y óptica',
-    37.6,
-    [],
-    [
-      // Starts on poetic deep-space photon voyage; telescope emerges right at 8.15s ("Todo empieza por el telescopio...")!
-      { at: 8.15, type: 'reveal-optics' },
-      { at: atTrigger('optica', 'embudo de luz', 12.4), type: 'slider', selector: '#ap-slider', from: 90, to: 180, durationMs: 3200 },
-      { at: atTrigger('optica', 'refractores', 22.3, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="refractor"]' },
-      { at: atTrigger('optica', 'newtonianos', 25.0, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="newtonian"]' },
-      { at: atTrigger('optica', 'plano focal', 30.6), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
-      { at: atTrigger('optica', 'ocular para observar', 33.5), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
-    ],
-  ),
-  buildChapter(
-    'ocular',
-    1,
-    '02 · Visión por el ocular',
-    31.2,
-    [],
-    [
-      { at: atTrigger('ocular', 'seis centésimas', 8.5), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
-      { at: atTrigger('ocular', 'desde una ciudad', 21.8), type: 'slider', selector: '#bortle-slider', from: 2, to: 7, durationMs: 2800 },
-      { at: atTrigger('ocular', 'apaga casi por completo', 27.8) + 1.4, type: 'slider', selector: '#bortle-slider', from: 7, to: 2, durationMs: 1400 },
-    ],
-  ),
-  buildChapter(
-    'seguimiento',
-    2,
-    '03 · Montura ecuatorial y autoguiado',
-    44.0,
-    [],
-    [
-      { at: atTrigger('seguimiento', 'trípode tradicional', 8.5, CLICK_LEAD), type: 'click', selector: '[data-track="tripod"]' },
-      { at: atTrigger('seguimiento', 'montura ecuatorial', 21.5, CLICK_LEAD), type: 'click', selector: '[data-track="eq-motor"]' },
-      { at: atTrigger('seguimiento', 'segundo tubo con una cámara guía', 35.0, CLICK_LEAD), type: 'click', selector: '[data-track="eq-guided"]' },
-    ],
-  ),
-  buildChapter(
-    'light',
-    3,
-    '04 · Primer Light (larga exposición)',
-    35.1,
-    [],
-    [
-      { at: atTrigger('light', 'durante bastante tiempo', 5.2), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
-      // Burst of 6 consecutive Light shots (~1.15s apart) right as Rodrigo says "disparamos varios lights seguidos"!
-      { at: atTrigger('light', 'disparamos varios lights', 26.7, CLICK_LEAD), type: 'click', selector: '#btn-shoot-light' },
-      { at: atTrigger('light', 'disparamos varios lights', 26.7, CLICK_LEAD) + 1.15, type: 'click', selector: '#btn-shoot-light' },
-      { at: atTrigger('light', 'disparamos varios lights', 26.7, CLICK_LEAD) + 2.3, type: 'click', selector: '#btn-shoot-light' },
-      { at: atTrigger('light', 'disparamos varios lights', 26.7, CLICK_LEAD) + 3.45, type: 'click', selector: '#btn-shoot-light' },
-      { at: atTrigger('light', 'disparamos varios lights', 26.7, CLICK_LEAD) + 4.6, type: 'click', selector: '#btn-shoot-light' },
-      { at: atTrigger('light', 'disparamos varios lights', 26.7, CLICK_LEAD) + 5.75, type: 'click', selector: '#btn-shoot-light' },
-    ],
-  ),
-  buildChapter(
-    'apilado',
-    4,
-    '05 · Apilado de 64 lights',
-    44.7,
-    [],
-    [
-      // Let the user watch the live 1->64 stacking cascade right as Rodrigo explains "apilar las tomas";
-      // ~5.3s later it reaches 64/64 and automatically opens the centered 50% comparator right on "comparar una sola toma"!
-      { at: atTrigger('apilado', 'apilar las tomas', 21.5, CLICK_LEAD), type: 'click', selector: '#btn-stack-play' },
-      { at: atTrigger('apilado', 'comparar una sola toma', 28.4), type: 'spotlight', selector: '#btn-stack-cmp', durationMs: 2400 },
-    ],
-  ),
-  buildChapter(
-    'darks',
-    5,
-    '06 · Calibración Dark',
-    33.3,
-    [],
-    [
+export function buildGuideChapters(lang: Lang): readonly GuideChapter[] {
+  const timings = TIMINGS_BY_LANG[lang]
+  const at = (id: StageId, phrase: string, fallback: number, lead = 0) =>
+    atTrigger(timings, id, phrase, fallback, lead)
+
+  if (lang === 'en') {
+    const lightBurstStart = at('light', 'capture several light frames', 26.7, CLICK_LEAD)
+    return [
+      buildChapter(timings, 'en', 'optica', 0, 36.9, [
+        { at: at('optica', 'It all starts with the telescope', 8.3), type: 'reveal-optics' },
+        { at: at('optica', 'light funnel', 12.6), type: 'slider', selector: '#ap-slider', from: 90, to: 180, durationMs: 3200 },
+        { at: at('optica', 'refractors', 22.9, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="refractor"]' },
+        { at: at('optica', 'Newtonians', 25.4, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="newtonian"]' },
+        { at: at('optica', 'focal plane', 30.8), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
+        { at: at('optica', 'eyepiece to observe', 33.0), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
+      ]),
+      buildChapter(timings, 'en', 'ocular', 1, 23.7, [
+        { at: at('ocular', 'six hundredths', 7.6), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
+        { at: at('ocular', 'from a city', 17.6), type: 'slider', selector: '#bortle-slider', from: 2, to: 7, durationMs: 2800 },
+        { at: at('ocular', 'washes out almost all', 21.0) + 0.9, type: 'slider', selector: '#bortle-slider', from: 7, to: 2, durationMs: 1400 },
+      ]),
+      buildChapter(timings, 'en', 'seguimiento', 2, 38.4, [
+        { at: at('seguimiento', 'standard tripod', 6.9, CLICK_LEAD), type: 'click', selector: '[data-track="tripod"]' },
+        { at: at('seguimiento', 'equatorial mount', 15.2, CLICK_LEAD), type: 'click', selector: '[data-track="eq-motor"]' },
+        { at: at('seguimiento', 'second scope with a guide camera', 29.5, CLICK_LEAD), type: 'click', selector: '[data-track="eq-guided"]' },
+      ]),
+      buildChapter(timings, 'en', 'light', 3, 35.9, [
+        { at: at('light', 'long exposure', 5.2), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
+        { at: lightBurstStart, type: 'click', selector: '#btn-shoot-light' },
+        { at: lightBurstStart + 1.15, type: 'click', selector: '#btn-shoot-light' },
+        { at: lightBurstStart + 2.3, type: 'click', selector: '#btn-shoot-light' },
+        { at: lightBurstStart + 3.45, type: 'click', selector: '#btn-shoot-light' },
+        { at: lightBurstStart + 4.6, type: 'click', selector: '#btn-shoot-light' },
+        { at: lightBurstStart + 5.75, type: 'click', selector: '#btn-shoot-light' },
+      ]),
+      buildChapter(timings, 'en', 'apilado', 4, 38.8, [
+        { at: at('apilado', 'stack the frames', 19.8, CLICK_LEAD), type: 'click', selector: '#btn-stack-play' },
+        { at: at('apilado', 'compare a single exposure', 26.1), type: 'spotlight', selector: '#btn-stack-cmp', durationMs: 2400 },
+      ]),
+      buildChapter(timings, 'en', 'darks', 5, 31.8, [
+        { at: 0.4, type: 'spotlight', selector: '.schematic-card', durationMs: 3000 },
+        { at: at('darks', 'shoot several frames', 8.6), type: 'burst', kind: 'dark' },
+        { at: at('darks', 'create a master dark', 18.6, CLICK_LEAD), type: 'click', selector: '[data-dark-mode="master"]' },
+        { at: at('darks', 'subtract the master dark', 26.1, CLICK_LEAD), type: 'click', selector: '[data-dark-mode="sweep"]' },
+      ]),
+      buildChapter(timings, 'en', 'flats', 6, 41.8, [
+        { at: 0.4, type: 'spotlight', selector: '.schematic-card', durationMs: 3000 },
+        { at: at('flats', 'take several short exposures', 13.1), type: 'burst', kind: 'flat' },
+        { at: at('flats', 'Those are the flats', 15.6, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="flat"]' },
+        { at: at('flats', 'ultra-fast exposures', 28.0, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="bias"]' },
+        { at: at('flats', 'ultra-fast exposures', 28.0), type: 'burst', kind: 'bias' },
+        { at: at('flats', 'divide our lights', 34.4, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="sweep"]' },
+      ]),
+      buildChapter(timings, 'en', 'color', 7, 33.3, [
+        { at: at('color', 'everyday DSLR cameras', 12.3), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
+        { at: at('color', 'Separating those three layers', 23.2, CLICK_LEAD), type: 'click', selector: '[data-ch="split3"]' },
+        { at: at('color', 'combine them back together', 28.9, CLICK_LEAD), type: 'click', selector: '#btn-merge-rgb' },
+      ]),
+      buildChapter(timings, 'en', 'revelado', 8, 53.1, [
+        { at: at('revelado', 'lift the hidden light', 35.9), type: 'slider', selector: '#stretch-slider', from: 0, to: 94, durationMs: 2800 },
+        { at: at('revelado', 'clean up the noise', 38.8), type: 'slider', selector: '#denoise-slider', from: 0, to: 96, durationMs: 3000 },
+        { at: at('revelado', 'boost contrast', 43.5), type: 'slider', selector: '#detail-slider', from: 0, to: 92, durationMs: 2600 },
+        { at: at('revelado', 'compare the result with the eyepiece view', 46.6, CLICK_LEAD), type: 'click', selector: '[data-final-cmp="ocular"]' },
+      ]),
+    ]
+  }
+
+  const lightBurstStart = at('light', 'disparamos varios lights', 26.7, CLICK_LEAD)
+  return [
+    buildChapter(timings, 'es', 'optica', 0, 37.6, [
+      { at: at('optica', 'Todo empieza por el telescopio', 8.15), type: 'reveal-optics' },
+      { at: at('optica', 'embudo de luz', 12.4), type: 'slider', selector: '#ap-slider', from: 90, to: 180, durationMs: 3200 },
+      { at: at('optica', 'refractores', 22.3, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="refractor"]' },
+      { at: at('optica', 'newtonianos', 25.0, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="newtonian"]' },
+      { at: at('optica', 'plano focal', 30.6), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
+      { at: at('optica', 'ocular para observar', 33.5), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
+    ]),
+    buildChapter(timings, 'es', 'ocular', 1, 31.2, [
+      { at: at('ocular', 'seis centésimas', 8.5), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
+      { at: at('ocular', 'desde una ciudad', 21.8), type: 'slider', selector: '#bortle-slider', from: 2, to: 7, durationMs: 2800 },
+      { at: at('ocular', 'apaga casi por completo', 27.8) + 1.4, type: 'slider', selector: '#bortle-slider', from: 7, to: 2, durationMs: 1400 },
+    ]),
+    buildChapter(timings, 'es', 'seguimiento', 2, 44.0, [
+      { at: at('seguimiento', 'trípode tradicional', 8.5, CLICK_LEAD), type: 'click', selector: '[data-track="tripod"]' },
+      { at: at('seguimiento', 'montura ecuatorial', 21.5, CLICK_LEAD), type: 'click', selector: '[data-track="eq-motor"]' },
+      { at: at('seguimiento', 'segundo tubo con una cámara guía', 35.0, CLICK_LEAD), type: 'click', selector: '[data-track="eq-guided"]' },
+    ]),
+    buildChapter(timings, 'es', 'light', 3, 35.1, [
+      { at: at('light', 'durante bastante tiempo', 5.2), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
+      { at: lightBurstStart, type: 'click', selector: '#btn-shoot-light' },
+      { at: lightBurstStart + 1.15, type: 'click', selector: '#btn-shoot-light' },
+      { at: lightBurstStart + 2.3, type: 'click', selector: '#btn-shoot-light' },
+      { at: lightBurstStart + 3.45, type: 'click', selector: '#btn-shoot-light' },
+      { at: lightBurstStart + 4.6, type: 'click', selector: '#btn-shoot-light' },
+      { at: lightBurstStart + 5.75, type: 'click', selector: '#btn-shoot-light' },
+    ]),
+    buildChapter(timings, 'es', 'apilado', 4, 44.7, [
+      { at: at('apilado', 'apilar las tomas', 21.5, CLICK_LEAD), type: 'click', selector: '#btn-stack-play' },
+      { at: at('apilado', 'comparar una sola toma', 28.4), type: 'spotlight', selector: '#btn-stack-cmp', durationMs: 2400 },
+    ]),
+    buildChapter(timings, 'es', 'darks', 5, 33.3, [
       { at: 0.4, type: 'spotlight', selector: '.schematic-card', durationMs: 3000 },
-      { at: atTrigger('darks', 'disparamos varias tomas', 8.7), type: 'burst', kind: 'dark' },
-      { at: atTrigger('darks', 'obtenemos un master dark', 20.7, CLICK_LEAD), type: 'click', selector: '[data-dark-mode="master"]' },
-      { at: atTrigger('darks', 'restamos el master dark', 27.8, CLICK_LEAD), type: 'click', selector: '[data-dark-mode="sweep"]' },
-    ],
-  ),
-  buildChapter(
-    'flats',
-    6,
-    '07 · Calibración Flat y Bias',
-    39.1,
-    [],
-    [
+      { at: at('darks', 'disparamos varias tomas', 8.7), type: 'burst', kind: 'dark' },
+      { at: at('darks', 'obtenemos un master dark', 20.7, CLICK_LEAD), type: 'click', selector: '[data-dark-mode="master"]' },
+      { at: at('darks', 'restamos el master dark', 27.8, CLICK_LEAD), type: 'click', selector: '[data-dark-mode="sweep"]' },
+    ]),
+    buildChapter(timings, 'es', 'flats', 6, 39.1, [
       { at: 0.4, type: 'spotlight', selector: '.schematic-card', durationMs: 3000 },
-      { at: atTrigger('flats', 'hacemos varias fotos cortas', 11.6), type: 'burst', kind: 'flat' },
-      { at: atTrigger('flats', 'Eso son los flats', 13.5, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="flat"]' },
-      { at: atTrigger('flats', 'unas tomas rapidísimas', 25.5, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="bias"]' },
-      { at: atTrigger('flats', 'unas tomas rapidísimas', 25.5), type: 'burst', kind: 'bias' },
-      { at: atTrigger('flats', 'dividimos nuestros lights', 31.6, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="sweep"]' },
-    ],
-  ),
-  buildChapter(
-    'color',
-    7,
-    '08 · Color RGB',
-    33.0,
-    [],
-    [
-      { at: atTrigger('color', 'cámaras réflex normales', 12.9), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
-      { at: atTrigger('color', 'separar esas tres capas', 23.6, CLICK_LEAD), type: 'click', selector: '[data-ch="split3"]' },
-      { at: atTrigger('color', 'las volvemos a juntar', 28.6, CLICK_LEAD), type: 'click', selector: '#btn-merge-rgb' },
-    ],
-  ),
-  buildChapter(
-    'revelado',
-    8,
-    '09 · Finalización',
-    56.1,
-    [],
-    [
-      { at: atTrigger('revelado', 'levantamos la luz oculta', 36.4), type: 'slider', selector: '#stretch-slider', from: 0, to: 94, durationMs: 2800 },
-      { at: atTrigger('revelado', 'limpiamos el ruido', 40.0), type: 'slider', selector: '#denoise-slider', from: 0, to: 96, durationMs: 3000 },
-      { at: atTrigger('revelado', 'realzamos el contraste', 45.7), type: 'slider', selector: '#detail-slider', from: 0, to: 92, durationMs: 2600 },
-      { at: atTrigger('revelado', 'con la vista por el ocular', 49.3, CLICK_LEAD), type: 'click', selector: '[data-final-cmp="ocular"]' },
-    ],
-  ),
-]
+      { at: at('flats', 'hacemos varias fotos cortas', 11.6), type: 'burst', kind: 'flat' },
+      { at: at('flats', 'Eso son los flats', 13.5, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="flat"]' },
+      { at: at('flats', 'unas tomas rapidísimas', 25.5, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="bias"]' },
+      { at: at('flats', 'unas tomas rapidísimas', 25.5), type: 'burst', kind: 'bias' },
+      { at: at('flats', 'dividimos nuestros lights', 31.6, CLICK_LEAD), type: 'click', selector: '[data-flat-mode="sweep"]' },
+    ]),
+    buildChapter(timings, 'es', 'color', 7, 33.0, [
+      { at: at('color', 'cámaras réflex normales', 12.9), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
+      { at: at('color', 'separar esas tres capas', 23.6, CLICK_LEAD), type: 'click', selector: '[data-ch="split3"]' },
+      { at: at('color', 'las volvemos a juntar', 28.6, CLICK_LEAD), type: 'click', selector: '#btn-merge-rgb' },
+    ]),
+    buildChapter(timings, 'es', 'revelado', 8, 56.1, [
+      { at: at('revelado', 'levantamos la luz oculta', 36.4), type: 'slider', selector: '#stretch-slider', from: 0, to: 94, durationMs: 2800 },
+      { at: at('revelado', 'limpiamos el ruido', 40.0), type: 'slider', selector: '#denoise-slider', from: 0, to: 96, durationMs: 3000 },
+      { at: at('revelado', 'realzamos el contraste', 45.7), type: 'slider', selector: '#detail-slider', from: 0, to: 92, durationMs: 2600 },
+      { at: at('revelado', 'con la vista por el ocular', 49.3, CLICK_LEAD), type: 'click', selector: '[data-final-cmp="ocular"]' },
+    ]),
+  ]
+}
 
 export class AutoGuideController {
   private onGoToStage: (stageIndex: number) => void
@@ -201,6 +214,8 @@ export class AutoGuideController {
   private onRevealOptics: () => void
   private onComplete: () => void
 
+  private lang: Lang = 'es'
+  private chapters: readonly GuideChapter[] = buildGuideChapters('es')
   private active = false
   private paused = false
   private chapterIdx = 0
@@ -228,12 +243,15 @@ export class AutoGuideController {
     onCalibrationBurst: (kind: CalibrationBurstKind) => void,
     onRevealOptics: () => void,
     onComplete: () => void,
+    initialLang: Lang = 'es',
   ) {
     this.onGoToStage = onGoToStage
     this.onStateChange = onStateChange
     this.onCalibrationBurst = onCalibrationBurst
     this.onRevealOptics = onRevealOptics
     this.onComplete = onComplete
+    this.lang = initialLang
+    this.chapters = buildGuideChapters(initialLang)
 
     this.dock = document.getElementById('autoguide-dock')!
     this.chapterLabel = document.getElementById('ag-chapter')!
@@ -249,7 +267,7 @@ export class AutoGuideController {
       this.startChapter(Math.max(0, this.chapterIdx - 1))
     })
     document.getElementById('ag-next')?.addEventListener('click', () => {
-      if (this.chapterIdx + 1 < GUIDE_CHAPTERS.length) {
+      if (this.chapterIdx + 1 < this.chapters.length) {
         this.startChapter(this.chapterIdx + 1)
       } else {
         this.stop()
@@ -257,6 +275,20 @@ export class AutoGuideController {
       }
     })
     document.getElementById('ag-stop')?.addEventListener('click', () => this.stop())
+  }
+
+  setLang(lang: Lang) {
+    if (this.lang === lang) return
+    this.lang = lang
+    this.chapters = buildGuideChapters(lang)
+    if (this.active) {
+      // Restart current chapter cleanly in the newly chosen language with matching audio & timings
+      this.startChapter(this.chapterIdx)
+    } else {
+      const m = MESSAGES[lang].autoguide
+      this.playPauseBtn.setAttribute('aria-label', m.pauseLabel)
+      this.chapterLabel.textContent = this.chapters[this.chapterIdx]?.title ?? this.chapters[0].title
+    }
   }
 
   isActive() {
@@ -273,7 +305,7 @@ export class AutoGuideController {
 
   jumpToStage(stageIndex: number) {
     if (!this.active) return
-    const idx = GUIDE_CHAPTERS.findIndex((c) => c.stageIndex === stageIndex)
+    const idx = this.chapters.findIndex((c) => c.stageIndex === stageIndex)
     if (idx === -1 || idx === this.chapterIdx) return
     this.startChapter(idx)
   }
@@ -289,9 +321,10 @@ export class AutoGuideController {
 
   togglePause() {
     if (!this.active) return
+    const m = MESSAGES[this.lang].autoguide
     this.paused = !this.paused
     this.playPauseBtn.classList.toggle('is-paused', this.paused)
-    this.playPauseBtn.setAttribute('aria-label', this.paused ? 'Reanudar autoguía' : 'Pausar autoguía')
+    this.playPauseBtn.setAttribute('aria-label', this.paused ? m.resumeLabel : m.pauseLabel)
     this.barsEl.classList.toggle('paused', this.paused)
 
     if (this.audio) {
@@ -321,10 +354,10 @@ export class AutoGuideController {
     this.chapterIdx = index
     this.paused = false
     this.playPauseBtn.classList.remove('is-paused')
-    this.playPauseBtn.setAttribute('aria-label', 'Pausar autoguía')
+    this.playPauseBtn.setAttribute('aria-label', MESSAGES[this.lang].autoguide.pauseLabel)
     this.barsEl.classList.remove('paused')
 
-    const chapter = GUIDE_CHAPTERS[index]
+    const chapter = this.chapters[index]
     this.onGoToStage(chapter.stageIndex)
 
     this.chapterLabel.textContent = chapter.title
@@ -395,7 +428,7 @@ export class AutoGuideController {
   }
 
   private advanceOrFinish() {
-    if (this.chapterIdx + 1 < GUIDE_CHAPTERS.length) {
+    if (this.chapterIdx + 1 < this.chapters.length) {
       this.startChapter(this.chapterIdx + 1)
     } else {
       this.stop()
