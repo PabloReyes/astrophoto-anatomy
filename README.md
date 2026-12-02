@@ -38,24 +38,6 @@ Deep-sky astrophotographs often spark the same two misconceptions: that they com
 
 ---
 
-## The 9-stage observatory pipeline
-
-Each stage answers one concrete question about astronomical imaging and can be opened directly via `?step=<slug>`:
-
-| # | Stage | Deep link | What it simulates & teaches |
-| :---: | :--- | :--- | :--- |
-| **01** | **Photons & optics** | `?step=optics` | Real-time paraxial ray tracer comparing refractor lenses and parabolic Newtonian mirrors; adjust aperture (60–200 mm) and focal length (350–850 mm) to inspect light-gathering gain vs. the 7 mm human pupil, focal ratio (`f/D`), and APS-C field of view. |
-| **02** | **Eyepiece view** | `?step=eyepiece` | Why the dark-adapted human eye (~0.06 s retinal integration, low sensitivity to deep-red Hα) sees NGC 2237 mostly as the central star cluster (NGC 2244) in a faint gray veil, plus a live Bortle 1–8 light-pollution slider. |
-| **03** | **Mount & autoguiding** | `?step=mount` | 60 FPS starfield simulation contrasting a stationary tripod (15.04″/s Earth drift), a motorized equatorial mount with periodic worm-gear error, and closed-loop autoguiding with live RA/DEC correction pulses. |
-| **04** | **First Light (RAW)** | `?step=light` | Synthesizes a noisy 30 s RAW exposure (`light`) with Poisson photon shot noise, readout noise, amp glow, hot pixels, vignetting, and out-of-focus dust donuts. Shoot consecutive frames to see random noise jump while fixed defects stay put. |
-| **05** | **Stacking (64 × 30 s)** | `?step=stacking` | Averages up to 64 aligned exposures (32 min) with a live `√N` SNR curve and a draggable split comparator showing random grain dropping by `8×` while fixed thermal and optical defects persist. |
-| **06** | **Dark calibration** | `?step=darks` | Inspects the pure Master Dark (amp glow + fixed hot pixels captured with the lens cap on) and animates subtracting it cleanly from the 64-frame stack. |
-| **07** | **Flats & Bias** | `?step=flats` | Inspects the bias electronic floor and flat-field illumination map (corner vignetting + dust shadows), with a live horizontal intensity profile leveling out as the stack is divided by the normalized Master Flat. |
-| **08** | **RGB Color (Bayer)** | `?step=color` | Explains why space color is physically measured, not invented: inspect separated R (Hα), G, and B filter bands, sample four neighboring RGGB photosites with the interactive probe, and merge them via Bayer demosaicing. |
-| **09** | **Finishing** | `?step=finishing` | Applies an `asinh(kx) / asinh(k)` nonlinear histogram stretch, noise/star-color balancing, and local contrast with a live 64-bin RGB histogram and instant split comparators (`vs. Eyepiece`, `vs. 1 Light`, `vs. Unprocessed`). |
-
----
-
 ## Visual gallery
 
 <table>
