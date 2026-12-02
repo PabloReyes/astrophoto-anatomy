@@ -1,41 +1,41 @@
 {
   "optica": {
     "file": "en/autoguide-01-optics.mp3",
-    "duration": 39.753,
+    "duration": 43.143,
     "cues": [
       {
         "start": 0,
-        "end": 0.673,
+        "end": 0.65,
         "text": "Welcome."
       },
       {
-        "start": 1.533,
-        "end": 8.29,
-        "text": "On this journey, we will discover how astrophotographs are created, from the very first photon to the final image."
+        "start": 1.382,
+        "end": 13.131,
+        "text": "On this journey, we will discover how deep-sky astrophotographs — nebulae and galaxies, quite different from planetary imaging — are created, from the very first photon to the final image."
       },
       {
-        "start": 8.754,
-        "end": 19.702,
+        "start": 13.665,
+        "end": 24.381,
         "text": "It all starts with the telescope, which is not just for magnification: it is a light funnel designed to catch photons that have been traveling through space for thousands or millions of years."
       },
       {
-        "start": 20.236,
-        "end": 28.12,
+        "start": 25.019,
+        "end": 32.229,
         "text": "There are different types of telescopes, such as lens telescopes, called refractors, and mirror telescopes, like Newtonians."
       },
       {
-        "start": 28.654,
-        "end": 39.753,
+        "start": 32.635,
+        "end": 43.142,
         "text": "They all share the same goal: focusing those parallel rays onto the focal plane, right where we will place the eyepiece to observe first, and then our camera to photograph."
       }
     ],
     "triggers": {
-      "It all starts with the telescope": 8.754,
-      "light funnel": 13.317,
-      "refractors": 24.254,
-      "Newtonians": 27.191,
-      "focal plane": 33.135,
-      "eyepiece to observe": 35.666
+      "It all starts with the telescope": 13.665,
+      "light funnel": 18.007,
+      "refractors": 29.071,
+      "Newtonians": 31.358,
+      "focal plane": 36.594,
+      "eyepiece to observe": 39.009
     }
   },
   "ocular": {

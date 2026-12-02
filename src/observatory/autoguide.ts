@@ -87,13 +87,13 @@ export function buildGuideChapters(lang: Lang): readonly GuideChapter[] {
   if (lang === 'en') {
     const lightBurstStart = at('light', 'capture several light frames', 26.7, CLICK_LEAD)
     return [
-      buildChapter(timings, 'en', 'optica', 0, 36.9, [
-        { at: at('optica', 'It all starts with the telescope', 8.3), type: 'reveal-optics' },
-        { at: at('optica', 'light funnel', 12.6), type: 'slider', selector: '#ap-slider', from: 90, to: 180, durationMs: 3200 },
-        { at: at('optica', 'refractors', 22.9, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="refractor"]' },
-        { at: at('optica', 'Newtonians', 25.4, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="newtonian"]' },
-        { at: at('optica', 'focal plane', 30.8), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
-        { at: at('optica', 'eyepiece to observe', 33.0), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
+      buildChapter(timings, 'en', 'optica', 0, 43.1, [
+        { at: at('optica', 'It all starts with the telescope', 13.67), type: 'reveal-optics' },
+        { at: at('optica', 'light funnel', 18.01), type: 'slider', selector: '#ap-slider', from: 90, to: 180, durationMs: 3200 },
+        { at: at('optica', 'refractors', 29.07, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="refractor"]' },
+        { at: at('optica', 'Newtonians', 31.36, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="newtonian"]' },
+        { at: at('optica', 'focal plane', 36.59), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
+        { at: at('optica', 'eyepiece to observe', 39.01), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
       ]),
       buildChapter(timings, 'en', 'ocular', 1, 29.8, [
         { at: at('ocular', 'six hundredths', 7.43), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },
@@ -148,13 +148,13 @@ export function buildGuideChapters(lang: Lang): readonly GuideChapter[] {
 
   const lightBurstStart = at('light', 'disparamos varios lights', 26.7, CLICK_LEAD)
   return [
-    buildChapter(timings, 'es', 'optica', 0, 37.6, [
-      { at: at('optica', 'Todo empieza por el telescopio', 8.15), type: 'reveal-optics' },
-      { at: at('optica', 'embudo de luz', 12.4), type: 'slider', selector: '#ap-slider', from: 90, to: 180, durationMs: 3200 },
-      { at: at('optica', 'refractores', 22.3, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="refractor"]' },
-      { at: at('optica', 'newtonianos', 25.0, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="newtonian"]' },
-      { at: at('optica', 'plano focal', 30.6), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
-      { at: at('optica', 'ocular para observar', 33.5), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
+    buildChapter(timings, 'es', 'optica', 0, 45.7, [
+      { at: at('optica', 'Todo empieza por el telescopio', 14.65), type: 'reveal-optics' },
+      { at: at('optica', 'embudo de luz', 19.28), type: 'slider', selector: '#ap-slider', from: 90, to: 180, durationMs: 3200 },
+      { at: at('optica', 'refractores', 30.47, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="refractor"]' },
+      { at: at('optica', 'newtonianos', 32.95, CLICK_LEAD), type: 'click', selector: '[data-optics-kind="newtonian"]' },
+      { at: at('optica', 'plano focal', 38.49), type: 'slider', selector: '#fl-slider', from: 550, to: 750, durationMs: 2400 },
+      { at: at('optica', 'ocular para observar', 41.44), type: 'spotlight', selector: '#btn-next', durationMs: 2800 },
     ]),
     buildChapter(timings, 'es', 'ocular', 1, 33.7, [
       { at: at('ocular', 'seis centésimas', 8.39), type: 'spotlight', selector: '.schematic-card', durationMs: 3200 },

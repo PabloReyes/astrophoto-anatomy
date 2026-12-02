@@ -43,8 +43,9 @@ test.describe('Spanish locale (auto-detected via es-ES)', () => {
     await page.locator('#ap-slider').dispatchEvent('input')
     await expect(page.locator('#m-gain')).not.toHaveText(gainBefore)
 
-    // Wait for Web Worker pipeline to finish synthesizing observatory frames
-    await expect(page.locator('#stage-status')).toContainText('NGC 2237', { timeout: 25000 })
+    // Wait for Web Worker pipeline to finish synthesizing observatory frames (#stage-status hides on completion)
+    await expect(page.locator('#stage-status')).toBeHidden({ timeout: 25000 })
+    await expect(page.locator('#obs-photo-credit')).toContainText('Pablo Reyes')
 
     // Stage 02: Ocular
     await page.locator('[data-stage="1"]').click()
@@ -133,7 +134,7 @@ test.describe('Spanish locale (auto-detected via es-ES)', () => {
     await page.goto('./?paso=color')
     await expect(page.locator('#hero-intro')).toBeHidden()
     await expect(page.locator('#step-pill')).toHaveText('08 / 09')
-    await expect(page.locator('#stage-status')).toContainText('Nebulosa Roseta', { timeout: 25000 })
+    await expect(page.locator('#stage-status')).toBeHidden({ timeout: 25000 })
 
     // Autoguide dock opens and closes cleanly
     await page.locator('#btn-autoguide').click()
@@ -209,7 +210,7 @@ test.describe('English locale auto-detection & live bilingual switching', () => 
     await page.goto('./?step=finishing')
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.locator('#step-pill')).toHaveText('09 / 09')
-    await expect(page.locator('#stage-status')).toContainText('Rosette Nebula', { timeout: 25000 })
+    await expect(page.locator('#stage-status')).toBeHidden({ timeout: 25000 })
 
     // Verify both English and Spanish MP3s were fetched without 404s
     expect(requestedAudio.some((u) => u.includes('/audio/en/autoguide-01-optics.mp3'))).toBe(true)

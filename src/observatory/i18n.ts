@@ -344,15 +344,15 @@ export const MESSAGES: Record<Lang, UIMessages> = {
     meta: {
       title: 'Anatomía de una astrofotografía',
       description:
-        'Anatomía de una astrofotografía: guía visual interactiva desde el viaje de los fotones y la óptica hasta la calibración, el color RGB y el procesado.',
+        'Anatomía de una astrofotografía de cielo profundo: guía visual interactiva sobre nebulosas y galaxias, desde la óptica y el seguimiento hasta el apilado, calibración y procesado.',
       ogLocale: 'es_ES',
       ogTitle: 'Anatomía de una astrofotografía',
       ogDescription:
-        'Guía visual interactiva con narración y simulaciones físicas en tiempo real: de los fotones y la óptica del telescopio al apilado, calibración y revelado final.',
+        'Guía visual interactiva de astrofotografía de cielo profundo (nebulosas y galaxias) con narración y simulaciones físicas en tiempo real: de los fotones y la óptica al apilado, calibración y revelado final.',
       ogImageAlt: 'Anatomía de una astrofotografía — Nebulosa Roseta (NGC 2237)',
       twitterTitle: 'Anatomía de una astrofotografía',
       twitterDescription:
-        'Descubre paso a paso cómo se construye una astrofotografía con simulaciones ópticas, de seguimiento, calibración y procesado.',
+        'Descubre paso a paso cómo se construye una astrofotografía de cielo profundo (nebulosas y galaxias) con simulaciones ópticas, de seguimiento, calibración y procesado.',
     },
     brand: {
       title: 'Anatomía de una astrofotografía',
@@ -361,7 +361,7 @@ export const MESSAGES: Record<Lang, UIMessages> = {
     hero: {
       ariaLabel: 'Introducción a Anatomía de una astrofotografía',
       titleHtml: '¿Cómo se construye<br>una <em>astrofotografía</em>?',
-      lead: 'Las fotografías de galaxias o nebulosas no nacen de un solo disparo ni se inventan con ordenador. Descubre cómo atrapamos fotones casi invisibles y los transformamos hasta llegar aquí.',
+      lead: 'La astrofotografía de cielo profundo (nebulosas y galaxias, muy distinta a la planetaria o lunar) no nace de un solo disparo ni se inventa con ordenador. Descubre cómo atrapamos fotones casi invisibles y los transformamos hasta llegar aquí.',
       startGuided: '▶ Iniciar recorrido narrado',
       enter: 'Explorar por mi cuenta',
       scrollCue: 'Desliza hacia abajo o pulsa para entrar',
@@ -648,15 +648,15 @@ export const MESSAGES: Record<Lang, UIMessages> = {
     meta: {
       title: 'Anatomy of an Astrophotograph',
       description:
-        'Anatomy of an Astrophotograph: interactive visual guide from ancient photons and telescope optics to stacking, calibration, RGB color, and post-processing.',
+        'Anatomy of a Deep-Sky Astrophotograph: interactive visual guide to nebulae and galaxies, from telescope optics and tracking to stacking, calibration, RGB color, and post-processing.',
       ogLocale: 'en_US',
       ogTitle: 'Anatomy of an Astrophotograph',
       ogDescription:
-        'Interactive visual guide with narrated audio tour and real-time physics simulations: from telescope optics and tracking to stacking, calibration, and finishing.',
+        'Interactive visual guide to deep-sky astrophotography (nebulae and galaxies) with narrated audio tour and real-time physics simulations: from optics and tracking to stacking, calibration, and finishing.',
       ogImageAlt: 'Anatomy of an Astrophotograph — Rosette Nebula (NGC 2237)',
       twitterTitle: 'Anatomy of an Astrophotograph',
       twitterDescription:
-        'Discover step by step how an astrophotograph is built with live optical, tracking, calibration, and post-processing simulations.',
+        'Discover step by step how a deep-sky astrophotograph (nebulae and galaxies) is built with live optical, tracking, calibration, and post-processing simulations.',
     },
     brand: {
       title: 'Anatomy of an Astrophotograph',
@@ -665,7 +665,7 @@ export const MESSAGES: Record<Lang, UIMessages> = {
     hero: {
       ariaLabel: 'Introduction to Anatomy of an Astrophotograph',
       titleHtml: 'How is an<br><em>astrophotograph</em> built?',
-      lead: 'Photographs of galaxies and nebulae are neither captured in a single shot nor invented by a computer. Discover how we catch nearly invisible photons and turn them into this.',
+      lead: 'Deep-sky astrophotography (nebulae and galaxies, quite different from planetary or lunar imaging) is neither captured in a single shot nor invented by a computer. Discover how we catch nearly invisible photons and turn them into this.',
       startGuided: '▶ Start narrated tour',
       enter: 'Explore on my own',
       scrollCue: 'Scroll down or click to enter',

@@ -30,7 +30,7 @@ const LANG_CONFIG = {
         num: '01',
         id: 'optica',
         file: 'autoguia-01-optica.mp3',
-        text: 'Bienvenido. En este recorrido vamos a descubrir cómo se crean las astrofotografías desde el primer fotón hasta la imagen final. Todo empieza por el telescopio, que no solo sirve para ampliar: es un embudo de luz diseñado para atrapar fotones que llevan millones de años viajando por el espacio. Existen distintos tipos de telescopio, como los de lentes, llamados refractores, y los de espejos, como los newtonianos. Todos comparten el mismo objetivo: concentrar esos rayos paralelos en el plano focal, justo donde colocaremos primero el ocular para observar, y después nuestra cámara para fotografiar.',
+        text: 'Bienvenido. En este recorrido vamos a descubrir cómo se crean las astrofotografías de cielo profundo —nebulosas y galaxias, muy distintas a la fotografía planetaria— desde el primer fotón hasta la imagen final. Todo empieza por el telescopio, que no solo sirve para ampliar: es un embudo de luz diseñado para atrapar fotones que llevan miles o millones de años viajando por el espacio. Existen distintos tipos de telescopio, como los de lentes, llamados refractores, y los de espejos, como los newtonianos. Todos comparten el mismo objetivo: concentrar esos rayos paralelos en el plano focal, justo donde colocaremos primero el ocular para observar, y después nuestra cámara para fotografiar.',
         triggers: ['Todo empieza por el telescopio', 'embudo de luz', 'refractores', 'newtonianos', 'plano focal', 'ocular para observar'],
       },
       {
@@ -104,7 +104,7 @@ const LANG_CONFIG = {
         num: '01',
         id: 'optica',
         file: 'en/autoguide-01-optics.mp3',
-        text: 'Welcome. On this journey, we will discover how astrophotographs are created, from the very first photon to the final image. It all starts with the telescope, which is not just for magnification: it is a light funnel designed to catch photons that have been traveling through space for thousands or millions of years. There are different types of telescopes, such as lens telescopes, called refractors, and mirror telescopes, like Newtonians. They all share the same goal: focusing those parallel rays onto the focal plane, right where we will place the eyepiece to observe first, and then our camera to photograph.',
+        text: 'Welcome. On this journey, we will discover how deep-sky astrophotographs — nebulae and galaxies, quite different from planetary imaging — are created, from the very first photon to the final image. It all starts with the telescope, which is not just for magnification: it is a light funnel designed to catch photons that have been traveling through space for thousands or millions of years. There are different types of telescopes, such as lens telescopes, called refractors, and mirror telescopes, like Newtonians. They all share the same goal: focusing those parallel rays onto the focal plane, right where we will place the eyepiece to observe first, and then our camera to photograph.',
         triggers: ['It all starts with the telescope', 'light funnel', 'refractors', 'Newtonians', 'focal plane', 'eyepiece to observe'],
       },
       {

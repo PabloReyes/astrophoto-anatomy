@@ -1,40 +1,41 @@
 {
   "optica": {
     "file": "autoguia-01-optica.mp3",
-    "duration": 37.57,
+    "duration": 45.744,
     "cues": [
       {
         "start": 0,
-        "end": 0.94,
+        "end": 0.871,
         "text": "Bienvenido."
       },
       {
-        "start": 1.196,
-        "end": 7.976,
-        "text": "En este recorrido vamos a descubrir cómo se crean las astrofotografías desde el primer fotón hasta la imagen final."
+        "start": 1.335,
+        "end": 14.187,
+        "text": "En este recorrido vamos a descubrir cómo se crean las astrofotografías de cielo profundo —nebulosas y galaxias, muy distintas a la fotografía planetaria— desde el primer fotón hasta la imagen final."
       },
       {
-        "start": 8.197,
-        "end": 17.729,
-        "text": "Todo empieza por el telescopio, que no solo sirve para ampliar: es un embudo de luz diseñado para atrapar fotones que llevan millones de años viajando por el espacio."
+        "start": 14.652,
+        "end": 25.565,
+        "text": "Todo empieza por el telescopio, que no solo sirve para ampliar: es un embudo de luz diseñado para atrapar fotones que llevan miles o millones de años viajando por el espacio."
       },
       {
-        "start": 18.135,
-        "end": 25.867,
+        "start": 25.972,
+        "end": 33.797,
         "text": "Existen distintos tipos de telescopio, como los de lentes, llamados refractores, y los de espejos, como los newtonianos."
       },
       {
-        "start": 26.204,
-        "end": 37.57,
+        "start": 34.134,
+        "end": 45.744,
         "text": "Todos comparten el mismo objetivo: concentrar esos rayos paralelos en el plano focal, justo donde colocaremos primero el ocular para observar, y después nuestra cámara para fotografiar."
       }
     ],
     "triggers": {
-      "embudo de luz": 12.399,
-      "refractores": 22.361,
-      "newtonianos": 25.055,
-      "plano focal": 30.593,
-      "ocular para observar": 33.519
+      "Todo empieza por el telescopio": 14.652,
+      "embudo de luz": 19.284,
+      "refractores": 30.465,
+      "newtonianos": 32.95,
+      "plano focal": 38.488,
+      "ocular para observar": 41.437
     }
   },
   "ocular": {
