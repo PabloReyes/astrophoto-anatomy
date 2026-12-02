@@ -148,7 +148,7 @@ function buildStages(lang: Lang): readonly StageMeta[] {
         title: 'Hours of <em>fine processing.</em>',
         description:
           'Even with calibrated color data, the raw image stays very dark and muted. This stage echoes traditional photo editing, yet it is far more intricate and takes <strong>hours in specialized tools like PixInsight</strong>. Here we distill it into <strong>three simplified controls</strong>; a real workflow spans dozens more steps.',
-        nextLabel: 'View finale',
+        nextLabel: 'Finish',
         hint: 'Try these three simplified controls and compare the result against the eyepiece view.',
       },
     ]
@@ -260,7 +260,7 @@ function buildStages(lang: Lang): readonly StageMeta[] {
       title: 'Horas de <em>procesado fino.</em>',
       description:
         'Aunque los datos están calibrados y en color, la imagen sigue muy oscura y apagada. Esta fase recuerda a la edición fotográfica tradicional, pero es mucho más compleja y lleva <strong>horas en programas especializados como PixInsight</strong>. Aquí la resumimos en <strong>tres controles simplificados</strong>; en un flujo real intervienen decenas de pasos más.',
-      nextLabel: 'Ver cierre final',
+      nextLabel: 'Fin',
       hint: 'Prueba estos tres controles simplificados y compara el resultado con la vista por el ocular.',
     },
   ]
