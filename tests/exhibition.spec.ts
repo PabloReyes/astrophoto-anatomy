@@ -145,6 +145,48 @@ test.describe('Spanish locale (auto-detected via es-ES)', () => {
 
     expect(errors).toEqual([])
   })
+
+  test('requires explicit button click on hero and ignores scroll, swipe, and keyboard shortcuts', async ({ page }) => {
+    await page.goto('./')
+    const hero = page.locator('#hero-intro')
+    await expect(hero).toBeVisible()
+    await expect(page.locator('#hero-scroll-cue')).toHaveCount(0)
+    await expect(page.locator('#hero-start-guided')).toBeVisible()
+    await expect(page.locator('#hero-enter')).toBeVisible()
+
+    // Wheel scroll down must NOT dismiss hero
+    await page.mouse.move(400, 400)
+    await page.mouse.wheel(0, 600)
+    await page.waitForTimeout(200)
+    await expect(hero).toBeVisible()
+    await expect(hero).not.toHaveClass(/leaving/)
+
+    // Touch swipe up (mobile scroll gesture) must NOT dismiss hero
+    await hero.evaluate((el) => {
+      const makeTouch = (y: number) =>
+        new Touch({ identifier: 1, target: el, clientX: 200, clientY: y, pageX: 200, pageY: y })
+      el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [makeTouch(500)] }))
+      el.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, touches: [makeTouch(200)] }))
+      el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [] }))
+    })
+    await page.waitForTimeout(200)
+    await expect(hero).toBeVisible()
+    await expect(hero).not.toHaveClass(/leaving/)
+
+    // ArrowDown, Space, and Enter without focusing a CTA must NOT dismiss hero
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Space')
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(200)
+    await expect(hero).toBeVisible()
+    await expect(hero).not.toHaveClass(/leaving/)
+
+    // Clicking the narrated tour CTA enters guided mode
+    await page.locator('#hero-start-guided').click()
+    await expect(hero).toBeHidden()
+    await expect(page.locator('#autoguide-dock')).toBeVisible()
+    await page.locator('#ag-stop').click()
+  })
 })
 
 test.describe('English locale auto-detection & live bilingual switching', () => {

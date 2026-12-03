@@ -90,7 +90,6 @@ export interface UIMessages {
     lead: string
     startGuided: string
     enter: string
-    scrollCue: string
   }
   header: {
     toolsAria: string
@@ -364,7 +363,6 @@ export const MESSAGES: Record<Lang, UIMessages> = {
       lead: 'La astrofotografía de cielo profundo (nebulosas y galaxias, muy distinta a la planetaria o lunar) no nace de un solo disparo ni se inventa con ordenador. Descubre cómo atrapamos fotones casi invisibles y los transformamos hasta llegar aquí.',
       startGuided: '▶ Iniciar recorrido narrado',
       enter: 'Explorar por mi cuenta',
-      scrollCue: 'Desliza hacia abajo o pulsa para entrar',
     },
     header: {
       toolsAria: 'Herramientas',
@@ -668,7 +666,6 @@ export const MESSAGES: Record<Lang, UIMessages> = {
       lead: 'Deep-sky astrophotography (nebulae and galaxies, quite different from planetary or lunar imaging) is neither captured in a single shot nor invented by a computer. Discover how we catch nearly invisible photons and turn them into this.',
       startGuided: '▶ Start narrated tour',
       enter: 'Explore on my own',
-      scrollCue: 'Scroll down or click to enter',
     },
     header: {
       toolsAria: 'Tools',

@@ -50,7 +50,7 @@ export interface AnalyticsWindowLike {
 }
 
 export type EntryMode = 'guided' | 'explore'
-export type EntryTrigger = 'cta_guided' | 'cta_explore' | 'scroll_cue' | 'wheel' | 'swipe' | 'keyboard'
+export type EntryTrigger = 'cta_guided' | 'cta_explore'
 export type StageViewMode = 'guided' | 'manual' | 'deeplink'
 export type AutoguideSource = 'hero' | 'header' | 'finale_replay'
 export type FinaleSource = 'autoguide' | 'manual'

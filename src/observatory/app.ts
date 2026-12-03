@@ -498,8 +498,6 @@ class ObservatoryApp {
     if (heroStartSpan) heroStartSpan.textContent = m.hero.startGuided
     const heroEnterSpan = document.querySelector<HTMLElement>('#hero-enter span:first-child')
     if (heroEnterSpan) heroEnterSpan.textContent = m.hero.enter
-    const heroScrollSpan = document.querySelector<HTMLElement>('#hero-scroll-cue span')
-    if (heroScrollSpan) heroScrollSpan.textContent = m.hero.scrollCue
 
     // Header HUD
     document.querySelector<HTMLElement>('.hud-actions')?.setAttribute('aria-label', m.header.toolsAria)
@@ -646,6 +644,7 @@ class ObservatoryApp {
 
   private bindHeroIntro() {
     const hero = document.getElementById('hero-intro')
+    const obsShell = document.querySelector<HTMLElement>('.obs-shell')
     if (!hero) {
       this.heroVisible = false
       return
@@ -658,9 +657,17 @@ class ObservatoryApp {
       return
     }
 
+    document.documentElement.classList.add('hero-open')
+    document.body.classList.add('hero-open')
+    if (obsShell) obsShell.inert = true
+
     const enterObservatory = (startGuided = false, trigger: EntryTrigger = 'cta_explore') => {
       if (!this.heroVisible) return
       this.heroVisible = false
+      document.documentElement.classList.remove('hero-open')
+      document.body.classList.remove('hero-open')
+      if (obsShell) obsShell.inert = false
+      window.scrollTo(0, 0)
       trackObservatoryEnter(startGuided ? 'guided' : 'explore', trigger, this.lang)
       if (!startGuided) {
         this.emitStageView('manual')
@@ -682,38 +689,6 @@ class ObservatoryApp {
 
     document.getElementById('hero-start-guided')?.addEventListener('click', () => enterObservatory(true, 'cta_guided'))
     document.getElementById('hero-enter')?.addEventListener('click', () => enterObservatory(false, 'cta_explore'))
-    document.getElementById('hero-scroll-cue')?.addEventListener('click', () => enterObservatory(false, 'scroll_cue'))
-
-    hero.addEventListener(
-      'wheel',
-      (e) => {
-        if (e.deltaY > 18) enterObservatory(false, 'wheel')
-      },
-      { passive: true },
-    )
-    let touchStartY = 0
-    hero.addEventListener(
-      'touchstart',
-      (e) => {
-        touchStartY = e.touches[0]?.clientY ?? 0
-      },
-      { passive: true },
-    )
-    hero.addEventListener(
-      'touchmove',
-      (e) => {
-        const y = e.touches[0]?.clientY ?? touchStartY
-        if (touchStartY - y > 36) enterObservatory(false, 'swipe')
-      },
-      { passive: true },
-    )
-    window.addEventListener('keydown', (e) => {
-      if (!this.heroVisible) return
-      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        enterObservatory(false, 'keyboard')
-      }
-    })
   }
 
   private bindTourFinale() {
