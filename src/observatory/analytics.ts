@@ -120,8 +120,15 @@ function loadGtagScript(win: AnalyticsWindowLike, measurementId: string) {
 }
 
 function readDefaultEnv(): AnalyticsEnv {
-  const meta = import.meta as ImportMeta & { env?: AnalyticsEnv }
-  return meta.env ?? {}
+  // Access `import.meta.env.*` statically without aliasing `import.meta` so
+  // Vite replaces them at build time (while remaining safe under Node tests).
+  if (typeof import.meta.env === 'undefined') return {}
+  return {
+    PROD: import.meta.env.PROD,
+    VITE_GA_ID: import.meta.env.VITE_GA_ID,
+    VITE_GA_ENABLE_DEV: import.meta.env.VITE_GA_ENABLE_DEV,
+    VITE_GA_DEBUG: import.meta.env.VITE_GA_DEBUG,
+  }
 }
 
 /**

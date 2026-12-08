@@ -263,3 +263,64 @@ test.describe('English locale auto-detection & live bilingual switching', () => 
     expect(errors).toEqual([])
   })
 })
+
+test.describe('Production GA4 activation on pabloreyes.es', () => {
+  test.use({ locale: 'es-ES' })
+
+  test('loads gtag.js and records observatory events on https://pabloreyes.es/astrophoto-anatomy/', async ({ page }) => {
+    const gtagRequests: string[] = []
+    const localBase = 'http://127.0.0.1:4184/astrophoto-anatomy/'
+    const prodOrigin = 'https://pabloreyes.es/astrophoto-anatomy/'
+
+    // Simulate a real user browser (non-webdriver) on the production origin
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'webdriver', { get: () => false })
+    })
+
+    await page.route('https://www.googletagmanager.com/gtag/js*', async (route) => {
+      gtagRequests.push(route.request().url())
+      await route.fulfill({ status: 200, contentType: 'application/javascript', body: '// mocked gtag.js' })
+    })
+
+    await page.route(`${prodOrigin}**`, async (route) => {
+      const target = route.request().url().replace(prodOrigin, localBase)
+      const response = await page.request.get(target)
+      await route.fulfill({ response })
+    })
+
+    await page.goto(prodOrigin)
+    await expect(page.locator('#hero-intro')).toBeVisible()
+
+    // Enter observatory and move to Stage 02
+    await page.locator('#hero-enter').click()
+    await expect(page.locator('#hero-intro')).toBeHidden()
+    await page.locator('[data-stage="1"]').click()
+    await expect(page.locator('#step-pill')).toHaveText('02 / 09')
+
+    expect(gtagRequests).toEqual(['https://www.googletagmanager.com/gtag/js?id=G-9Y5XMH5J4B'])
+
+    const events = await page.evaluate(() => {
+      const dl = (window as unknown as { dataLayer?: ArrayLike<unknown>[] }).dataLayer ?? []
+      return dl.map((entry) => Array.from(entry))
+    })
+
+    expect(events[0][0]).toBe('js')
+    expect(events[1][0]).toBe('config')
+    expect(events[1][1]).toBe('G-9Y5XMH5J4B')
+    expect(events).toContainEqual([
+      'event',
+      'observatory_enter',
+      { entry_mode: 'explore', entry_trigger: 'cta_explore', lang: 'es' },
+    ])
+    expect(events).toContainEqual([
+      'event',
+      'stage_view',
+      { stage_id: 'optica', stage_number: 1, mode: 'manual', lang: 'es' },
+    ])
+    expect(events).toContainEqual([
+      'event',
+      'stage_view',
+      { stage_id: 'ocular', stage_number: 2, mode: 'manual', lang: 'es' },
+    ])
+  })
+})
